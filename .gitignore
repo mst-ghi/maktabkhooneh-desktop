@@ -1,0 +1,15 @@
+node_modules/
+dist/
+release/
+test-artifacts/
+.vite/
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.AppImage
+*.deb
+*.snap
+.env
+.env.*
