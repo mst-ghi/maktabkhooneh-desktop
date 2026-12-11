@@ -1,0 +1,152 @@
+# Test Report
+
+**Release under test:** 0.3.0
+**Date:** 2026-12-11
+**Environment:** Debian GNU/Linux 13 (trixie), x86_64, GNOME Wayland session, kernel 6.12, Node.js 24.13.0, pnpm 12.3.4, Electron 45.7.0 (Chromium 156, Node 24.23.0 in Electron).
+
+All automated results below were produced by running the commands in this environment after the TypeScript 7 migration and cleanup. CI workflow execution on GitHub is pending the first push of this release; the workflows themselves are not counted as a test result.
+
+## Automated checks
+
+| Check                          | Command             | Result                               |
+| ------------------------------ | ------------------- | ------------------------------------ |
+| Formatting                     | `pnpm format:check` | PASS, exit 0                         |
+| Lint                           | `pnpm lint`         | PASS, exit 0, zero warnings          |
+| TypeScript main/preload/shared | `pnpm typecheck`    | PASS, exit 0                         |
+| TypeScript renderer            | `pnpm typecheck`    | PASS, exit 0                         |
+| Production build               | `pnpm build`        | PASS, `tsc` + Vite exit 0            |
+| Unit tests                     | `pnpm test:unit`    | PASS, 8/8                            |
+| Codec/player tests             | `pnpm test:codecs`  | PASS, 14/14                          |
+| Desktop smoke tests            | `pnpm test:smoke`   | PASS, 22 passed, 1 skipped, 0 failed |
+
+### Unit tests (8/8)
+
+Settings and history validation, including:
+
+- Trusted-URL allowlist accepts `https://maktabkhooneh.org` and subdomains.
+- Rejects `http`, lookalike hosts, embedded credentials, `javascript:`, and `file:` URLs.
+- Settings patches ignore unknown keys, clamp zoom to 0.5–2, and reject untrusted `lastUrl`.
+- Settings persist atomically with mode `0600` and recover from corrupt JSON.
+- History classification for course, lesson, panel, and certificate URLs.
+- History deduplication, title update, last-lesson tracking, removal, and persistence.
+- History cap of 80 entries and rejection of malformed persisted data.
+
+### Codec/player tests (14/14)
+
+The test generates a 6-second 640×360 H.264 + AAC MP4 and a Persian WebVTT subtitle file with `ffmpeg`, serves them from a local HTTP server with Range support, launches the real Electron application, and drives the embedded site view through CDP.
+
+Verified:
+
+- Chromium reports H.264 Base/High and AAC as “probably” supported.
+- Video metadata and duration load correctly.
+- Playback advances and decoded video/audio bytes increase.
+- Two Persian caption cues are exposed.
+- Playback rate 1.5× changes the playback clock correctly.
+- Seeking to 4.5 seconds works.
+- HTML fullscreen enters native fullscreen at 1920×1080 and Escape restores the previous 1280×840 window.
+- No Widevine/EME, HLS, or DASH dependency is required for this media path.
+
+### Desktop smoke tests (22 passed, 1 skipped)
+
+The test launches an isolated Electron instance with a temporary profile and drives both the shell and the embedded site view.
+
+Verified:
+
+- Shell window opens with the Persian title.
+- All five sidebar destinations exist.
+- Preload bridge returns state; version is 0.3.0.
+- Documented chrome geometry is enforced: titlebar 38, topbar 56, statusbar 26, sidebar 236.
+- One `WebContentsView` fills the content region at the expected bounds.
+- Settings overlay opens and closes.
+- Light theme applies to both the shell and Electron `nativeTheme`.
+- Zoom 1.2 applies to the site view and shows the Persian toast.
+- Window maximizes and restores through the custom titlebar button.
+- Programmatic resize to 1120×760 updates the embedded view to 884×640.
+- Window minimizes through the custom titlebar button and restores.
+- An unreachable trusted host shows the custom Persian error state with the Chromium error code.
+- Settings remain reachable during an error, and the error returns when settings close.
+- Continue Learning shows real history or a clear empty state.
+- About lists Electron, Chromium, and Node versions.
+- Preferences persist to `settings.json` (theme, zoom, bounds, last URL) with mode `0600`.
+- Preferences restore after a full application restart.
+- No renderer or main-process exceptions were logged.
+
+Skipped:
+
+- Live Maktabkhooneh homepage load. The origin returned `ERR_SSL_PROTOCOL_ERROR` (server-side TLS failure observed intermittently during this project). The application displayed the correct Persian TLS error state. A skipped live check is not counted as a pass.
+
+## Packaging verification
+
+`pnpm package:linux` completed with exit 0:
+
+| Artifact                                              | Size   |
+| ----------------------------------------------------- | ------ |
+| `release/Maktabkhooneh-Desktop-0.3.0-x86_64.AppImage` | 121 MB |
+| `release/Maktabkhooneh-Desktop-0.3.0-amd64.deb`       | 98 MB  |
+
+### AppImage
+
+- Launched with an isolated profile and remote debugging.
+- Loaded the live Maktabkhooneh homepage when the origin was reachable.
+- Reported version 0.3.0, Electron 45.7.0, chrome geometry 38/56/26/236, `online: true`.
+- Titlebar measured 1280×38: identity at x=14 on the left, controls spanning x=1180–1274 on the right, `direction: ltr`.
+- Maximize and restore through the preload API changed native state to `true` then `false`.
+- Screenshot: `/tmp/opencode/appimage-shell.png` (not committed).
+
+### DEB
+
+- `dpkg-deb --info` verified package name, version 0.3.0, amd64, maintainer, dependencies, and description.
+- Desktop entry verified: Persian and English names/comments, `Categories=Education;Network;`, `StartupWMClass=maktabkhooneh-desktop`, `Icon=maktabkhooneh-desktop`.
+- Hicolor icons 48–512 verified in the package.
+- Because this environment requires an interactive sudo password, the package was not installed system-wide. `dpkg-deb -x` extracted it to `/tmp/opencode/deb-root`; the packaged binary launched successfully with remote debugging and rendered the shell.
+- On a subsequent load the live site hit the known server TLS error; the app displayed the Persian error state and did not crash.
+- A real `sudo dpkg -i` install/launch remains pending.
+
+## Manual verification status
+
+| Area                                                   | Status     | Notes                                                                                                                                          |
+| ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application startup (dev + AppImage + DEB payload)     | PASS       | See above                                                                                                                                      |
+| Custom titlebar layout and controls                    | PASS       | Click-tested minimize/maximize/restore; identity/controls positions measured                                                                   |
+| Window dragging by pointer                             | PENDING    | `-webkit-app-region: drag` is configured; CDP synthetic mouse events do not initiate a Wayland window move, so this needs a human pointer test |
+| Window resizing by WM edge drag                        | PENDING    | Layout response verified programmatically; WM edge-drag behavior is desktop-environment-specific                                               |
+| Keyboard shortcuts                                     | PARTIAL    | Back/forward, home, reload, zoom, fullscreen, settings, and close handlers implemented; not all were exercised manually on Wayland             |
+| OTP login                                              | PENDING    | Requires the account owner to receive the SMS code; no credentials were requested or stored                                                    |
+| Logout                                                 | PENDING    | Requires an authenticated session                                                                                                              |
+| Session persistence across restart with a real account | PENDING    | Requires login first                                                                                                                           |
+| Purchased course access                                | PENDING    | Requires login                                                                                                                                 |
+| Real course video playback                             | PENDING    | Codec path verified with generated H.264/AAC; real lesson needs an authenticated account                                                       |
+| DEB system installation                                | PENDING    | Payload launch verified; install requires sudo                                                                                                 |
+| KDE/X11/other window managers                          | NOT TESTED | Only GNOME Wayland is available here                                                                                                           |
+
+## Video technology findings
+
+- The official player is Vidstack-based with custom elements for quality, speed, and captions.
+- Media is progressive MP4 (H.264 video, AAC audio) from `cdn.maktabkhooneh.org` with signed query parameters.
+- No Widevine, EME, HLS manifest, DASH manifest, Shaka, or hls.js reference was found in the fetched player chunks.
+- Electron 45's bundled Chromium decodes the generated test media, changes rate, seeks, renders WebVTT captions, and hands HTML fullscreen to the native window.
+- No media extraction, download bypass, or DRM circumvention is implemented.
+
+## Known limitations and caveats
+
+- The Maktabkhooneh origin intermittently returns a server-side TLS/502 failure. Live checks must be repeated when the site is reachable.
+- `typescript-eslint` does not support TypeScript 7.0; lint uses ESLint 10 + Babel parser and is not type-aware. `tsc` performs type checking.
+- The renderer typecheck uses `strict: false` for the migrated legacy shell; the main/preload/shared layers run with `strict: true` and `noUnusedLocals`.
+- CI workflow execution is not yet evidenced; only local commands above are test results.
+- Test artifacts are written to `test-artifacts/`, which is intentionally untracked.
+
+## Reproducing
+
+```bash
+corepack enable
+corepack prepare pnpm@12.3.4 --activate
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:smoke
+pnpm package:linux
+```
+
+For the codec and smoke tests, a graphical session or Xvfb with a 1920×1080 screen is required.
