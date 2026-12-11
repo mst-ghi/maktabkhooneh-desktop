@@ -81,19 +81,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Xvfb and ffmpeg
+      - name: Install Xvfb, Openbox and ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb ffmpeg
+          sudo apt-get install -y --no-install-recommends xvfb openbox ffmpeg
 
       - name: Build
         run: pnpm build
 
-      - name: Codec and player test
-        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" node scripts/codec-test.js
-
-      - name: Desktop smoke test
-        run: xvfb-run -a --server-args="-screen 0 1920x1080x24" node scripts/smoke-test.js
+      - name: Codec, player and desktop smoke tests
+        run: >-
+          xvfb-run -a --server-args="-screen 0 1920x1080x24"
+          bash scripts/desktop-tests.sh
 
       - name: Upload test artifacts
         if: always()
