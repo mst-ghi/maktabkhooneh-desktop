@@ -1,7 +1,7 @@
-'use strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const path = require('node:path');
-const {
+import {
   app,
   BrowserWindow,
   WebContentsView,
@@ -16,10 +16,28 @@ const {
   clipboard,
   net,
   screen,
-} = require('electron');
+  protocol,
+} from 'electron';
 
-const { SettingsStore, isTrustedUrl } = require('./settings');
-const { HistoryStore } = require('./history');
+import type { SiteError } from '../shared/types';
+import { HistoryStore } from './history';
+import { SettingsStore, isTrustedUrl } from './settings';
+
+const RENDERER_ROOT = path.join(__dirname, '..', 'renderer');
+const SHELL_URL = 'app://shell/index.html';
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
 
 const HOME_URL = 'https://maktabkhooneh.org/';
 const SIGNIN_URL = 'https://maktabkhooneh.org/signin/';
@@ -46,18 +64,21 @@ const CHROME = Object.freeze({
 const AUTH_HOSTS = new Set(['accounts.google.com']);
 const TEST_LOCAL = process.env.MK_TEST_ALLOW_LOCAL === '1';
 const DEVTOOLS = process.env.MK_DEVTOOLS === '1';
-const ASSETS = path.join(__dirname, '..', 'assets');
+const ASSETS = path.join(__dirname, '..', '..', 'assets');
 
-let mainWindow = null;
-let siteView = null;
-let appSession = null;
-let settings = null;
-let history = null;
-let tray = null;
+// Electron window/session references are created during app startup. They are
+// intentionally kept loosely typed here; settings/history and the renderer API
+// are strictly typed in their own modules.
+let mainWindow: BrowserWindow | null = null;
+let siteView: WebContentsView | null = null;
+let appSession: Electron.Session | null = null;
+let settings: SettingsStore;
+let history: HistoryStore;
+let tray: Tray | null = null;
 let isQuitting = false;
 let overlayOpen = false;
 let htmlFullscreen = false;
-let currentError = null;
+let currentError: SiteError | null = null;
 let lastTitle = '';
 let layoutScheduled = false;
 
@@ -76,18 +97,23 @@ if (process.env.MK_ALLOW_MULTIPLE !== '1' && !app.requestSingleInstanceLock()) {
     mainWindow.focus();
   });
 
-  app.whenReady().then(initialize).catch((error) => {
-    console.error('[startup] Failed to initialize:', error);
-    dialog.showErrorBox('خطا در اجرای برنامه', String(error?.stack || error));
-    app.quit();
-  });
+  app
+    .whenReady()
+    .then(initialize)
+    .catch((error) => {
+      console.error('[startup] Failed to initialize:', error);
+      dialog.showErrorBox('خطا در اجرای برنامه', String(error?.stack || error));
+      app.quit();
+    });
 }
 
 function isTestLocalUrl(value) {
   if (!TEST_LOCAL) return false;
   try {
     const url = new URL(value);
-    return url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === 'localhost');
+    return (
+      url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === 'localhost')
+    );
   } catch {
     return false;
   }
@@ -114,11 +140,63 @@ function isDark() {
   return nativeTheme.shouldUseDarkColors;
 }
 
+const MIME_TYPES: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.map': 'application/json; charset=utf-8',
+};
+
+/**
+ * Serve the built renderer from a privileged app:// origin. This keeps ES
+ * modules working (file:// blocks them) without enabling Node in the renderer.
+ */
+function registerRendererProtocol(): void {
+  protocol.handle('app', async (request) => {
+    try {
+      const url = new URL(request.url);
+      if (url.host !== 'shell') {
+        return new Response('Not found', { status: 404 });
+      }
+      const pathname = decodeURIComponent(url.pathname);
+      const relative = pathname === '/' || pathname === '' ? '/index.html' : pathname;
+      const filePath = path.resolve(RENDERER_ROOT, `.${relative}`);
+      if (filePath !== RENDERER_ROOT && !filePath.startsWith(`${RENDERER_ROOT}${path.sep}`)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      const data = await fs.promises.readFile(filePath);
+      const extension = path.extname(filePath).toLowerCase();
+      return new Response(new Uint8Array(data), {
+        status: 200,
+        headers: {
+          'content-type': MIME_TYPES[extension] || 'application/octet-stream',
+          'cache-control':
+            extension === '.html' ? 'no-store' : 'public, max-age=31536000, immutable',
+        },
+      });
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+}
+
 async function initialize() {
   settings = new SettingsStore(path.join(app.getPath('userData'), 'settings.json'));
   history = new HistoryStore(path.join(app.getPath('userData'), 'history.json'));
   nativeTheme.themeSource = settings.get().theme;
 
+  registerRendererProtocol();
   setupSession();
   registerIpc();
   createWindow();
@@ -188,7 +266,7 @@ function createWindow() {
   const saved = settings.get().window;
   const bounds = restoreBounds(saved);
 
-  mainWindow = new BrowserWindow({
+  const win = new BrowserWindow({
     width: bounds.width,
     height: bounds.height,
     ...(bounds.x !== null && bounds.y !== null ? { x: bounds.x, y: bounds.y } : {}),
@@ -199,7 +277,7 @@ function createWindow() {
     backgroundColor: isDark() ? '#0a0e13' : '#f6f3ec',
     icon: path.join(ASSETS, 'icons', '512x512.png'),
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, '..', 'preload', 'index.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -207,14 +285,15 @@ function createWindow() {
       backgroundThrottling: false,
     },
   });
+  mainWindow = win;
 
-  mainWindow.setMenuBarVisibility(false);
-  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  win.setMenuBarVisibility(false);
+  win.loadURL(SHELL_URL);
 
-  mainWindow.once('ready-to-show', () => {
-    if (saved.maximized) mainWindow.maximize();
-    mainWindow.show();
-    mainWindow.focus();
+  win.once('ready-to-show', () => {
+    if (saved.maximized) win.maximize();
+    win.show();
+    win.focus();
   });
 
   const scheduleLayout = () => {
@@ -226,47 +305,47 @@ function createWindow() {
     });
   };
 
-  mainWindow.on('resize', scheduleLayout);
-  mainWindow.on('maximize', () => {
+  win.on('resize', scheduleLayout);
+  win.on('maximize', () => {
     scheduleLayout();
     sendToShell('app:maximized', true);
   });
-  mainWindow.on('unmaximize', () => {
+  win.on('unmaximize', () => {
     scheduleLayout();
     sendToShell('app:maximized', false);
   });
-  mainWindow.on('enter-full-screen', () => {
+  win.on('enter-full-screen', () => {
     scheduleLayout();
     broadcastFullscreen();
   });
-  mainWindow.on('leave-full-screen', () => {
+  win.on('leave-full-screen', () => {
     scheduleLayout();
     broadcastFullscreen();
   });
-  mainWindow.on('close', (event) => {
+  win.on('close', (event) => {
     if (settings.get().closeToTray && settings.get().trayEnabled && tray && !isQuitting) {
       event.preventDefault();
-      mainWindow.hide();
+      win.hide();
       return;
     }
     persistWindowState();
   });
-  mainWindow.on('closed', () => {
+  win.on('closed', () => {
     mainWindow = null;
     siteView = null;
   });
 
-  mainWindow.webContents.on('did-finish-load', () => {
+  win.webContents.on('did-finish-load', () => {
     sendToShell('app:state', getAppState());
   });
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+  win.webContents.setWindowOpenHandler(({ url }) => {
     openExternalSafe(url);
     return { action: 'deny' };
   });
 
   createSiteView(scheduleLayout);
   applyThemeToView();
-  attachShortcuts(mainWindow.webContents);
+  attachShortcuts(win.webContents);
 }
 
 function restoreBounds(saved) {
@@ -286,6 +365,9 @@ function restoreBounds(saved) {
 }
 
 function createSiteView(scheduleLayout) {
+  if (!mainWindow) return;
+  const parentWindow = mainWindow;
+
   siteView = new WebContentsView({
     webPreferences: {
       partition: PARTITION,
@@ -297,7 +379,7 @@ function createSiteView(scheduleLayout) {
       backgroundThrottling: false,
     },
   });
-  mainWindow.contentView.addChildView(siteView);
+  parentWindow.contentView.addChildView(siteView);
   applyThemeToView();
 
   const contents = siteView.webContents;
@@ -309,7 +391,7 @@ function createSiteView(scheduleLayout) {
         overrideBrowserWindowOptions: {
           width: 520,
           height: 720,
-          parent: mainWindow,
+          parent: parentWindow,
           autoHideMenuBar: true,
           backgroundColor: isDark() ? '#111418' : '#ffffff',
           webPreferences: {
@@ -371,15 +453,17 @@ function createSiteView(scheduleLayout) {
       // Let the identity provider show its own error page.
       return;
     }
-    currentError = {
+    const error: SiteError = {
       code: errorCode,
       description: errorDescription || 'ERR_FAILED',
       url: validatedURL,
       online: typeof net.isOnline === 'function' ? net.isOnline() : true,
+      message: '',
     };
-    currentError.message = describeError(currentError);
+    error.message = describeError(error);
+    currentError = error;
     updateSiteVisibility();
-    sendToShell('site:error', currentError);
+    sendToShell('site:error', error);
     sendSiteState();
   });
   contents.on('render-process-gone', (_event, details) => {
@@ -418,9 +502,10 @@ function createSiteView(scheduleLayout) {
 
   attachShortcuts(contents);
 
-  const initialUrl = settings.get().restoreLastPage && isTrustedUrl(settings.get().lastUrl)
-    ? settings.get().lastUrl
-    : HOME_URL;
+  const initialUrl =
+    settings.get().restoreLastPage && isTrustedUrl(settings.get().lastUrl)
+      ? settings.get().lastUrl
+      : HOME_URL;
   loadAppUrl(initialUrl);
   scheduleLayout();
   setTimeout(() => {
@@ -549,7 +634,10 @@ function applyZoom() {
   try {
     siteView.webContents.setZoomFactor(zoom);
   } catch (error) {
-    console.warn('[zoom] Could not apply zoom:', error.message);
+    console.warn(
+      '[zoom] Could not apply zoom:',
+      error instanceof Error ? error.message : String(error),
+    );
   }
 }
 
@@ -651,7 +739,8 @@ function credentialSafeChildWindow(contents) {
 }
 
 function showContextMenu(params) {
-  const template = [];
+  if (!mainWindow) return;
+  const template: Electron.MenuItemConstructorOptions[] = [];
   const separator = () => {
     if (template.length && template[template.length - 1].type !== 'separator') {
       template.push({ type: 'separator' });
@@ -752,7 +841,10 @@ function notify(title, body) {
   try {
     new Notification({ title, body, icon: path.join(ASSETS, 'icons', '128x128.png') }).show();
   } catch (error) {
-    console.warn('[notification] Could not show notification:', error.message);
+    console.warn(
+      '[notification] Could not show notification:',
+      error instanceof Error ? error.message : String(error),
+    );
   }
 }
 
@@ -771,15 +863,30 @@ function updateTray() {
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: 'نمایش مکتب‌خونه', click: showMainWindow },
-        { label: 'خانه', click: () => { showMainWindow(); loadAppUrl(HOME_URL); } },
+        {
+          label: 'خانه',
+          click: () => {
+            showMainWindow();
+            loadAppUrl(HOME_URL);
+          },
+        },
         { type: 'separator' },
-        { label: 'خروج', click: () => { isQuitting = true; app.quit(); } },
+        {
+          label: 'خروج',
+          click: () => {
+            isQuitting = true;
+            app.quit();
+          },
+        },
       ]),
     );
     tray.on('click', showMainWindow);
   } catch (error) {
     tray = null;
-    console.warn('[tray] Could not create tray icon:', error.message);
+    console.warn(
+      '[tray] Could not create tray icon:',
+      error instanceof Error ? error.message : String(error),
+    );
     settings.applyUserPatch({ trayEnabled: false, closeToTray: false });
     sendToShell('app:toast', {
       kind: 'error',
@@ -859,7 +966,9 @@ function registerIpc() {
   ipcMain.handle('site:go', (event, target) => {
     assertShellSender(event);
     if (typeof target !== 'string') return false;
-    if (Object.prototype.hasOwnProperty.call(ROUTES, target)) return loadAppUrl(ROUTES[target]);
+    if (Object.prototype.hasOwnProperty.call(ROUTES, target)) {
+      return loadAppUrl(ROUTES[target as keyof typeof ROUTES]);
+    }
     return loadAppUrl(target);
   });
 
@@ -880,18 +989,20 @@ function registerIpc() {
   ipcMain.handle('settings:update', (event, patch) => {
     assertShellSender(event);
     const applied = settings.applyUserPatch(patch);
-    if ('theme' in applied) {
-      nativeTheme.themeSource = applied.theme;
+    const theme = applied.theme;
+    if (theme) {
+      nativeTheme.themeSource = theme;
       broadcastTheme();
       mainWindow?.setBackgroundColor(isDark() ? '#0a0e13' : '#f6f3ec');
       applyThemeToView();
     }
     if ('trayEnabled' in applied || 'closeToTray' in applied) updateTray();
-    if ('zoom' in applied) {
+    const zoom = applied.zoom;
+    if (typeof zoom === 'number') {
       applyZoom();
       sendToShell('app:toast', {
         kind: 'info',
-        message: `بزرگ‌نمایی: ${new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 0 }).format(applied.zoom)}`,
+        message: `بزرگ‌نمایی: ${new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 0 }).format(zoom)}`,
       });
     }
     sendToShell('app:settings', { ...settings.get() });
@@ -962,12 +1073,13 @@ function registerIpc() {
 
   ipcMain.handle('app:clear-session', async (event) => {
     assertShellSender(event);
-    if (!appSession) return { cleared: false };
+    if (!appSession || !mainWindow) return { cleared: false };
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: 'warning',
       title: 'پاک کردن نشست ورود',
       message: 'همه داده‌های ورود و حافظهٔ محلی سایت پاک شود؟',
-      detail: 'بعد از این کار برای استفاده از دوره‌ها باید دوباره با حساب مکتب‌خونه وارد شوید. تاریخچهٔ اخیر حذف نمی‌شود.',
+      detail:
+        'بعد از این کار برای استفاده از دوره‌ها باید دوباره با حساب مکتب‌خونه وارد شوید. تاریخچهٔ اخیر حذف نمی‌شود.',
       buttons: ['پاک کردن و خروج', 'انصراف'],
       defaultId: 1,
       cancelId: 1,
@@ -980,7 +1092,10 @@ function registerIpc() {
       await appSession.clearAuthCache();
     } catch (error) {
       console.error('[session] Failed to clear session:', error);
-      return { cleared: false, error: error.message };
+      return {
+        cleared: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
     }
     currentError = null;
     updateSiteVisibility();

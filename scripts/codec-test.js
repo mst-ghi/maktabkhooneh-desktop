@@ -10,7 +10,7 @@
  * Verifies: metadata, actual playback progress, audio decoding, subtitle track,
  * playback rate, seek support, and HTML fullscreen hand-off to the main process.
  *
- * Run: npm run test:codecs
+ * Run: pnpm test:codecs
  */
 
 const http = require('node:http');
@@ -30,7 +30,9 @@ const report = { startedAt: new Date().toISOString(), checks: results };
 
 function check(name, passed, detail) {
   results.push({ name, passed: Boolean(passed), detail });
-  console.log(`${passed ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? `  ${JSON.stringify(detail)}` : ''}`);
+  console.log(
+    `${passed ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? `  ${JSON.stringify(detail)}` : ''}`,
+  );
 }
 
 function wait(ms) {
@@ -41,21 +43,45 @@ function buildVideo() {
   execFileSync(
     'ffmpeg',
     [
-      '-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30',
-      '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000',
-      '-t', '6',
-      '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '128k',
-      '-movflags', '+faststart',
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc2=size=640x360:rate=30',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:sample_rate=48000',
+      '-t',
+      '6',
+      '-c:v',
+      'libx264',
+      '-profile:v',
+      'high',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '128k',
+      '-movflags',
+      '+faststart',
       MP4,
     ],
     { stdio: 'inherit' },
   );
   const probe = JSON.parse(
     execFileSync('ffprobe', [
-      '-v', 'error', '-show_entries', 'stream=codec_name,codec_type,width,height,sample_rate',
-      '-of', 'json', MP4,
+      '-v',
+      'error',
+      '-show_entries',
+      'stream=codec_name,codec_type,width,height,sample_rate',
+      '-of',
+      'json',
+      MP4,
     ]).toString(),
   );
   report.media = probe.streams;
@@ -87,13 +113,17 @@ const PAGE = `<!doctype html>
 </script>
 </body></html>`;
 
-const VTT = 'WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nسلام از مکتب‌خونه\n\n00:00:03.000 --> 00:00:06.000\nآزمایش زیرنویس فارسی\n';
+const VTT =
+  'WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nسلام از مکتب‌خونه\n\n00:00:03.000 --> 00:00:06.000\nآزمایش زیرنویس فارسی\n';
 
 function startServer() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if (url.pathname === '/') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
       res.end(PAGE);
       return;
     }
@@ -174,7 +204,9 @@ async function main() {
     const site = await findSitePage(browser, localBase);
 
     await site.waitForSelector('#v', { timeout: 15000 });
-    await site.waitForFunction(() => document.querySelector('#v')?.readyState >= 1, null, { timeout: 20000 });
+    await site.waitForFunction(() => document.querySelector('#v')?.readyState >= 1, null, {
+      timeout: 20000,
+    });
 
     const capabilities = await site.evaluate(() => {
       const probe = document.createElement('video');
@@ -184,11 +216,17 @@ async function main() {
         h264High: can('video/mp4; codecs="avc1.64001F"'),
         aac: can('audio/mp4; codecs="mp4a.40.2"'),
         hlsNative: can('application/vnd.apple.mpegurl'),
-        dashMse: window.MediaSource ? MediaSource.isTypeSupported('video/mp4; codecs="avc1.64001F"') : false,
+        dashMse: window.MediaSource
+          ? MediaSource.isTypeSupported('video/mp4; codecs="avc1.64001F"')
+          : false,
       };
     });
     report.capabilities = capabilities;
-    check('Chromium reports H.264/AVC support', capabilities.h264Base !== '' && capabilities.h264High !== '', capabilities);
+    check(
+      'Chromium reports H.264/AVC support',
+      capabilities.h264Base !== '' && capabilities.h264High !== '',
+      capabilities,
+    );
     check('Chromium reports AAC support', capabilities.aac !== '', capabilities.aac);
 
     const metadata = await site.evaluate(() => {
@@ -203,8 +241,16 @@ async function main() {
     });
     report.metadata = metadata;
     check('MP4 metadata parsed', metadata.readyState >= 1 && !metadata.error, metadata);
-    check('Video dimensions are 640x360', metadata.width === 640 && metadata.height === 360, metadata);
-    check('Duration is about 6 seconds', metadata.duration > 5.4 && metadata.duration < 7, metadata.duration);
+    check(
+      'Video dimensions are 640x360',
+      metadata.width === 640 && metadata.height === 360,
+      metadata,
+    );
+    check(
+      'Duration is about 6 seconds',
+      metadata.duration > 5.4 && metadata.duration < 7,
+      metadata.duration,
+    );
 
     await site.click('#play');
     await wait(2000);
@@ -217,8 +263,14 @@ async function main() {
         paused: video.paused,
         currentTime: video.currentTime,
         readyState: video.readyState,
-        audioBytes: typeof video.webkitAudioDecodedByteCount === 'number' ? video.webkitAudioDecodedByteCount : null,
-        videoBytes: typeof video.webkitVideoDecodedByteCount === 'number' ? video.webkitVideoDecodedByteCount : null,
+        audioBytes:
+          typeof video.webkitAudioDecodedByteCount === 'number'
+            ? video.webkitAudioDecodedByteCount
+            : null,
+        videoBytes:
+          typeof video.webkitVideoDecodedByteCount === 'number'
+            ? video.webkitVideoDecodedByteCount
+            : null,
         cues: track?.cues ? track.cues.length : null,
         failedCues: track?.cues ? Array.from(track.cues).map((cue) => cue.text) : [],
         events: window.__state.events,
@@ -226,9 +278,21 @@ async function main() {
     });
     report.playback = playback;
     check('Playback started', playback.paused === false && playback.currentTime > 1, playback);
-    check('H.264 frames decoded', playback.videoBytes === null || playback.videoBytes > 0, playback.videoBytes);
-    check('AAC audio decoded', playback.audioBytes === null || playback.audioBytes > 0, playback.audioBytes);
-    check('WebVTT subtitle cues available', playback.cues === null || playback.cues >= 1, playback.cues);
+    check(
+      'H.264 frames decoded',
+      playback.videoBytes === null || playback.videoBytes > 0,
+      playback.videoBytes,
+    );
+    check(
+      'AAC audio decoded',
+      playback.audioBytes === null || playback.audioBytes > 0,
+      playback.audioBytes,
+    );
+    check(
+      'WebVTT subtitle cues available',
+      playback.cues === null || playback.cues >= 1,
+      playback.cues,
+    );
 
     const rate = await site.evaluate(async () => {
       const video = document.querySelector('#v');
@@ -250,7 +314,11 @@ async function main() {
         video.addEventListener('seeked', done, { once: true });
         setTimeout(done, 2500);
       });
-      return { currentTime: video.currentTime, seeking: video.seeking, readyState: video.readyState };
+      return {
+        currentTime: video.currentTime,
+        seeking: video.seeking,
+        readyState: video.readyState,
+      };
     });
     report.seek = seek;
     check('Seeking works', Math.abs(seek.currentTime - 4.5) < 0.8 && seek.readyState >= 2, seek);
@@ -269,13 +337,19 @@ async function main() {
     });
     report.fullscreen = { ...fullscreenPage, ...fullscreenWindow };
     check('HTML video enters fullscreen', fullscreenPage.fullscreenElement === 'v', fullscreenPage);
-    check('Main process receives fullscreen hand-off', fullscreenWindow.isFullScreen === true, fullscreenWindow);
+    check(
+      'Main process receives fullscreen hand-off',
+      fullscreenWindow.isFullScreen === true,
+      fullscreenWindow,
+    );
 
     await site.screenshot({ path: path.join(ARTIFACTS, 'codec-fullscreen.png') });
 
     await site.keyboard.press('Escape');
     await wait(1200);
-    const afterExit = await site.evaluate(() => Boolean(document.fullscreenElement)).catch(() => false);
+    const afterExit = await site
+      .evaluate(() => Boolean(document.fullscreenElement))
+      .catch(() => false);
     if (afterExit) {
       await site.evaluate(() => document.exitFullscreen()).catch(() => {});
       await wait(700);
@@ -285,7 +359,11 @@ async function main() {
       return { isFullScreen: window?.isFullScreen(), bounds: window?.getContentBounds() };
     });
     report.fullscreenExit = windowAfterExit;
-    check('Leaving fullscreen restores the window', windowAfterExit.isFullScreen === false, windowAfterExit);
+    check(
+      'Leaving fullscreen restores the window',
+      windowAfterExit.isFullScreen === false,
+      windowAfterExit,
+    );
 
     await shell.screenshot({ path: path.join(ARTIFACTS, 'shell.png') });
     report.finishedAt = new Date().toISOString();
@@ -294,7 +372,10 @@ async function main() {
     report.error = String(error?.stack || error);
     check('Test run completed without exceptions', false, String(error?.message || error));
   } finally {
-    fs.writeFileSync(path.join(ARTIFACTS, 'codec-report.json'), `${JSON.stringify(report, null, 2)}\n`);
+    fs.writeFileSync(
+      path.join(ARTIFACTS, 'codec-report.json'),
+      `${JSON.stringify(report, null, 2)}\n`,
+    );
     await app.close().catch(() => {});
     server.close();
   }

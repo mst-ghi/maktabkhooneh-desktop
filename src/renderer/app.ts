@@ -5,10 +5,13 @@ const api = window.maktabApp;
 const ICONS = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z"/></svg>',
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M8 7h8M8 10.5h5"/></svg>',
-  certificate: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>',
+  certificate:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
-  success: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
-  error: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  success:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
+  error:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
   info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
 };
 
@@ -26,8 +29,8 @@ const PAGE_LABELS = {
   '/signin': 'ورود',
 };
 
-const ui = {};
-const state = {
+const ui: Record<string, any> = {};
+const state: any = {
   ready: false,
   settings: null,
   history: { items: [], lastLesson: null },
@@ -43,25 +46,19 @@ const state = {
   aboutReturnPanel: null,
 };
 
-function $(selector, root = document) {
+function $(selector: string, root: ParentNode = document): any {
   return root.querySelector(selector);
 }
 
-function $all(selector, root = document) {
+function $all(selector: string, root: ParentNode = document): any[] {
   return Array.from(root.querySelectorAll(selector));
-}
-
-function formatNumber(value) {
-  try {
-    return new Intl.NumberFormat('fa-IR').format(value);
-  } catch {
-    return String(value);
-  }
 }
 
 function formatPercent(value) {
   try {
-    return new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 0 }).format(
+      value,
+    );
   } catch {
     return `${Math.round(value * 100)}٪`;
   }
@@ -196,7 +193,8 @@ function applyInitialState(initial) {
   state.maximized = Boolean(initial.maximized);
   state.versions = initial.versions || null;
   state.appVersion = initial.version || '';
-  if (typeof initial.online === 'boolean') document.body.classList.toggle('is-offline', !initial.online);
+  if (typeof initial.online === 'boolean')
+    document.body.classList.toggle('is-offline', !initial.online);
   applyTheme();
   renderAll();
 }
@@ -254,7 +252,10 @@ function subscribeToMain() {
 
   api.onToast((payload) => {
     if (!payload || typeof payload.message !== 'string') return;
-    pushToast(payload.kind === 'error' ? 'error' : payload.kind === 'success' ? 'success' : 'info', payload.message);
+    pushToast(
+      payload.kind === 'error' ? 'error' : payload.kind === 'success' ? 'success' : 'info',
+      payload.message,
+    );
   });
 
   api.onOpenOverlay((name) => {
@@ -301,9 +302,13 @@ function renderSite() {
   document.body.classList.toggle('is-loading', loading);
 
   const described = describeUrl(site.url);
-  ui.addressTitle.textContent = site.title ? truncate(site.title, 82) : described.title || (loading ? 'در حال بارگذاری…' : 'مکتب‌خونه');
+  ui.addressTitle.textContent = site.title
+    ? truncate(site.title, 82)
+    : described.title || (loading ? 'در حال بارگذاری…' : 'مکتب‌خونه');
   ui.addressPath.textContent = described.path;
-  ui.titlebarPage.textContent = site.title ? truncate(site.title, 48) : described.title || 'مرور مکتب‌خونه';
+  ui.titlebarPage.textContent = site.title
+    ? truncate(site.title, 48)
+    : described.title || 'مرور مکتب‌خونه';
   renderStatus();
 }
 
@@ -316,7 +321,9 @@ function renderStatus() {
   else if (loading) text = 'در حال بارگذاری';
 
   ui.statusText.textContent = text;
-  ui.footerStatus.textContent = state.currentError ? 'برای تلاش دوباره، دکمهٔ بارگذاری را بزنید' : text;
+  ui.footerStatus.textContent = state.currentError
+    ? 'برای تلاش دوباره، دکمهٔ بارگذاری را بزنید'
+    : text;
   ui.footerDot.classList.toggle('is-error', Boolean(state.currentError));
 }
 
@@ -362,7 +369,12 @@ function renderNavActive() {
       if (path === '/' || path === '') active = 'home';
       else if (path.startsWith('/dashboard/courses')) active = 'courses';
       else if (path.startsWith('/dashboard')) active = 'continue';
-      else if (path.startsWith('/lms/') || path.startsWith('/course/') || path.startsWith('/course-preview/')) active = 'courses';
+      else if (
+        path.startsWith('/lms/') ||
+        path.startsWith('/course/') ||
+        path.startsWith('/course-preview/')
+      )
+        active = 'courses';
     } catch {
       active = '';
     }
@@ -378,7 +390,10 @@ function renderSettings() {
 
   for (const button of $all('[data-theme-value]', ui.themeSegmented)) {
     button.classList.toggle('is-selected', button.dataset.themeValue === settings.theme);
-    button.setAttribute('aria-pressed', button.dataset.themeValue === settings.theme ? 'true' : 'false');
+    button.setAttribute(
+      'aria-pressed',
+      button.dataset.themeValue === settings.theme ? 'true' : 'false',
+    );
   }
 
   ui.optNotifications.checked = Boolean(settings.notifications);
@@ -412,7 +427,10 @@ function renderHistory() {
 
     const icon = document.createElement('span');
     icon.className = `history-icon kind-${entry.kind || 'lesson'}`;
-    icon.innerHTML = ICONS[entry.kind === 'course' ? 'book' : entry.kind === 'certificate' ? 'certificate' : 'play'];
+    icon.innerHTML =
+      ICONS[
+        entry.kind === 'course' ? 'book' : entry.kind === 'certificate' ? 'certificate' : 'play'
+      ];
 
     const copy = document.createElement('span');
     copy.className = 'history-copy';
@@ -709,9 +727,13 @@ function bindSettings() {
   });
   $('#zoom-reset').addEventListener('click', () => patchSettings({ zoom: 1 }));
 
-  ui.optNotifications.addEventListener('change', () => patchSettings({ notifications: ui.optNotifications.checked }));
+  ui.optNotifications.addEventListener('change', () =>
+    patchSettings({ notifications: ui.optNotifications.checked }),
+  );
   ui.optTray.addEventListener('change', () => patchSettings({ trayEnabled: ui.optTray.checked }));
-  ui.optCloseToTray.addEventListener('change', () => patchSettings({ closeToTray: ui.optCloseToTray.checked }));
+  ui.optCloseToTray.addEventListener('change', () =>
+    patchSettings({ closeToTray: ui.optCloseToTray.checked }),
+  );
 
   $('#clear-session').addEventListener('click', async () => {
     try {
@@ -740,7 +762,9 @@ function bindSettings() {
   });
   $('#open-about').addEventListener('click', () => openPanel('about'));
 
-  $('#about-website').addEventListener('click', () => api.openExternal('https://maktabkhooneh.org/'));
+  $('#about-website').addEventListener('click', () =>
+    api.openExternal('https://maktabkhooneh.org/'),
+  );
   $('#about-data').addEventListener('click', async () => {
     const error = await api.openDataFolder();
     if (error) pushToast('error', `باز کردن پوشه ممکن نشد: ${error}`);
@@ -760,7 +784,9 @@ function bindErrorView() {
 }
 
 function bindHistory() {
-  ui.recentClear.addEventListener('click', () => armClearHistory(ui.recentClear, 'پاک کردن تاریخچه'));
+  ui.recentClear.addEventListener('click', () =>
+    armClearHistory(ui.recentClear, 'پاک کردن تاریخچه'),
+  );
 }
 
 function bindKeyboard() {
@@ -809,7 +835,8 @@ function armClearHistory(button, label) {
   clearTimeout(state.clearHistoryTimer);
   state.clearHistoryArmed = false;
   button.textContent = label;
-  api.clearHistory()
+  api
+    .clearHistory()
     .then(() => {
       state.history = { items: [], lastLesson: null };
       renderHistory();
@@ -836,3 +863,5 @@ function pushToast(kind, message) {
 }
 
 init();
+
+export {};

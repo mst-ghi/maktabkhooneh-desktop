@@ -2,7 +2,7 @@
 
 /**
  * Dependency-free unit tests for pure main-process modules.
- * Run: npm run test:unit
+ * Run: pnpm test:unit
  */
 
 const assert = require('node:assert/strict');
@@ -10,8 +10,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { SettingsStore, isTrustedUrl, sanitizeUserPatch, DEFAULT_SETTINGS } = require('../src/settings');
-const { HistoryStore, classifyUrl } = require('../src/history');
+const {
+  SettingsStore,
+  isTrustedUrl,
+  sanitizeUserPatch,
+  DEFAULT_SETTINGS,
+} = require('../dist/main/settings.js');
+const { HistoryStore, classifyUrl } = require('../dist/main/history.js');
 
 let passed = 0;
 const failures = [];
@@ -91,7 +96,13 @@ test('settings store persists preferences with owner-only permissions', () => {
   assert.equal(reloaded.get().theme, 'dark');
   assert.equal(reloaded.get().zoom, 1.2);
   assert.equal(reloaded.get().notifications, false);
-  assert.deepEqual(reloaded.get().window, { width: 1440, height: 900, x: 20, y: 30, maximized: true });
+  assert.deepEqual(reloaded.get().window, {
+    width: 1440,
+    height: 900,
+    x: 20,
+    y: 30,
+    maximized: true,
+  });
   const mode = fs.statSync(file).mode & 0o777;
   assert.equal(mode, 0o600);
 });
@@ -154,9 +165,19 @@ test('history caps entries and ignores malformed persisted records', () => {
     file,
     JSON.stringify({
       items: [
-        { url: 'https://maktabkhooneh.org/course/evil/', title: 'x', visitedAt: 'not a number', kind: 'course' },
+        {
+          url: 'https://maktabkhooneh.org/course/evil/',
+          title: 'x',
+          visitedAt: 'not a number',
+          kind: 'course',
+        },
         { url: 'javascript:alert(1)', title: 'x', visitedAt: 1 },
-        { url: 'https://maktabkhooneh.org/course/ok-mk1/', title: 'ok', visitedAt: 100, kind: 'lesson' },
+        {
+          url: 'https://maktabkhooneh.org/course/ok-mk1/',
+          title: 'ok',
+          visitedAt: 100,
+          kind: 'lesson',
+        },
       ],
       lastLesson: { url: 'https://evil.example/course/x/', title: 'bad' },
     }),

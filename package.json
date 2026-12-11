@@ -1,67 +1,111 @@
 {
   "name": "maktabkhooneh-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Maktabkhooneh desktop client for Linux",
-  "main": "src/main.js",
+  "main": "dist/main/index.js",
+  "type": "commonjs",
+  "author": "Mostafa Gholami <mostafagholamidev@gmail.com>",
+  "homepage": "https://github.com/mst-ghi/maktabkhooneh-desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mst-ghi/maktabkhooneh-desktop.git"
+  },
+  "packageManager": "pnpm@12.3.4",
+  "desktopName": "maktabkhooneh-desktop.desktop",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
+    "dev": "pnpm build && electron .",
     "start": "electron .",
     "start:debug": "electron . --remote-debugging-port=9222",
-    "test:unit": "node scripts/unit-tests.js",
-    "test:smoke": "node scripts/smoke-test.js",
-    "test:codecs": "node scripts/codec-test.js",
-    "test": "npm run test:unit && npm run test:codecs",
-    "pack": "electron-builder --dir",
-    "dist": "electron-builder --linux AppImage deb",
-    "dist:appimage": "electron-builder --linux AppImage",
-    "dist:deb": "electron-builder --linux deb"
+    "build": "pnpm build:main && pnpm build:renderer",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "pnpm build:main && node scripts/unit-tests.js",
+    "test:codecs": "pnpm build && node scripts/codec-test.js",
+    "test:smoke": "pnpm build && node scripts/smoke-test.js",
+    "test": "pnpm build && node scripts/unit-tests.js && node scripts/codec-test.js",
+    "pack": "pnpm build && electron-builder --dir",
+    "package:linux": "pnpm build && electron-builder --linux AppImage deb",
+    "package:appimage": "pnpm build && electron-builder --linux AppImage",
+    "package:deb": "pnpm build && electron-builder --linux deb",
+    "dist": "pnpm package:linux"
   },
   "devDependencies": {
-    "electron": "^35.1.5",
-    "electron-builder": "^26.0.12",
-    "playwright-core": "^1.52.0"
+    "@babel/core": "8.1.5",
+    "@babel/eslint-parser": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
   },
   "build": {
     "appId": "org.maktabkhooneh.desktop",
     "productName": "Maktabkhooneh Desktop",
     "artifactName": "Maktabkhooneh-Desktop-${version}-${arch}.${ext}",
+    "asar": true,
     "directories": {
-      "output": "dist",
+      "output": "release",
       "buildResources": "build"
     },
     "files": [
-      "src/**/*",
+      "dist/**/*",
       "assets/**/*",
       "package.json"
     ],
+    "extraMetadata": {
+      "main": "dist/main/index.js"
+    },
     "linux": {
       "target": [
         {
           "target": "AppImage",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "deb",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "assets/icons",
       "category": "Education",
+      "executableName": "maktabkhooneh-desktop",
+      "syncDesktopName": true,
       "synopsis": "Maktabkhooneh desktop client",
       "description": "A native Linux desktop experience for Maktabkhooneh: sign in with the official account, browse purchased courses and watch lessons in the built-in player.",
       "desktop": {
         "entry": {
           "Name": "Maktabkhooneh Desktop",
+          "Name[fa]": "مکتب‌خونه دسکتاپ",
           "GenericName": "Online Learning",
           "GenericName[fa]": "آموزش آنلاین",
           "Comment": "Watch your Maktabkhooneh courses on the desktop",
           "Comment[fa]": "تماشای دوره‌های مکتب‌خونه روی دسکتاپ",
           "Categories": "Education;Network;",
-          "Keywords": "maktabkhooneh;online;course;learning;آموزش;دوره;مکتب خونه;"
+          "Keywords": "maktabkhooneh;online;course;learning;آموزش;دوره;مکتب خونه;",
+          "StartupWMClass": "maktabkhooneh-desktop"
         }
       }
     },
     "deb": {
+      "maintainer": "Mostafa Gholami <mostafagholamidev@gmail.com>",
       "depends": [
         "libgtk-3-0",
         "libnotify4",

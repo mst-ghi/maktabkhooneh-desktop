@@ -8,41 +8,65 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>مکتب‌خونه دسکتاپ</title>
-    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app" id="app">
       <header class="titlebar">
+        <div class="titlebar-drag">
+          <div class="titlebar-identity">
+            <img class="titlebar-mark" src="./assets/brand/logo.png" alt="" />
+            <span class="titlebar-name">مکتب‌خونه</span>
+            <span class="titlebar-divider" aria-hidden="true"></span>
+            <span class="titlebar-page" id="titlebar-page">دسکتاپ</span>
+          </div>
+
+          <div class="titlebar-state" id="titlebar-state">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">آنلاین</span>
+          </div>
+        </div>
+
         <div class="window-controls">
-          <button class="win-btn win-close" id="win-close" type="button" title="بستن" aria-label="بستن پنجره">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
-          </button>
-          <button class="win-btn" id="win-max" type="button" title="بزرگ‌کردن" aria-label="بزرگ‌کردن پنجره">
-            <svg class="icon-max" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1" /></svg>
-            <svg class="icon-restore" viewBox="0 0 12 12" aria-hidden="true"><rect x="3.5" y="1.5" width="7" height="7" rx="1" /><path d="M8.5 8.5v1.4a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h1.4" /></svg>
-          </button>
-          <button class="win-btn" id="win-min" type="button" title="کمینه‌کردن" aria-label="کمینه‌کردن پنجره">
+          <button
+            class="win-btn"
+            id="win-min"
+            type="button"
+            title="کمینه‌کردن"
+            aria-label="کمینه‌کردن پنجره"
+          >
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8.5h8" /></svg>
           </button>
-        </div>
-
-        <div class="titlebar-drag">
-          <img class="titlebar-mark" src="../assets/brand/logo.png" alt="" />
-          <span class="titlebar-name">مکتب‌خونه</span>
-          <span class="titlebar-divider" aria-hidden="true"></span>
-          <span class="titlebar-page" id="titlebar-page">دسکتاپ</span>
-        </div>
-
-        <div class="titlebar-state" id="titlebar-state">
-          <span class="status-dot" id="status-dot"></span>
-          <span id="status-text">آنلاین</span>
+          <button
+            class="win-btn"
+            id="win-max"
+            type="button"
+            title="بزرگ‌کردن"
+            aria-label="بزرگ‌کردن پنجره"
+          >
+            <svg class="icon-max" viewBox="0 0 12 12" aria-hidden="true">
+              <rect x="2" y="2" width="8" height="8" rx="1" />
+            </svg>
+            <svg class="icon-restore" viewBox="0 0 12 12" aria-hidden="true">
+              <rect x="3.5" y="1.5" width="7" height="7" rx="1" />
+              <path d="M8.5 8.5v1.4a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h1.4" />
+            </svg>
+          </button>
+          <button
+            class="win-btn win-close"
+            id="win-close"
+            type="button"
+            title="بستن"
+            aria-label="بستن پنجره"
+          >
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+          </button>
         </div>
       </header>
 
       <div class="body">
         <aside class="sidebar">
           <button class="brand" id="brand-home" type="button" title="صفحهٔ اصلی مکتب‌خونه">
-            <img src="../assets/brand/logo.png" alt="" class="brand-mark" />
+            <img src="./assets/brand/logo.png" alt="" class="brand-mark" />
             <span class="brand-copy">
               <strong>مکتب‌خونه</strong>
               <small>نسخهٔ دسکتاپ</small>
@@ -53,25 +77,40 @@
             <span class="nav-label">کتابخانه</span>
             <button class="nav-item" type="button" data-nav="home">
               <span class="nav-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V21h13V9.5" /><path d="M9.5 21v-6h5v6" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5.5 9.5V21h13V9.5" />
+                  <path d="M9.5 21v-6h5v6" />
+                </svg>
               </span>
               <span>خانه</span>
             </button>
             <button class="nav-item" type="button" data-nav="courses">
               <span class="nav-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" /><path d="M8 7h8M8 10.5h5" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z" />
+                  <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+                  <path d="M8 7h8M8 10.5h5" />
+                </svg>
               </span>
               <span>دوره‌های من</span>
             </button>
             <button class="nav-item" type="button" data-nav="continue">
               <span class="nav-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 6 3.5-6 3.5z" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m10 8.5 6 3.5-6 3.5z" />
+                </svg>
               </span>
               <span>ادامهٔ یادگیری</span>
             </button>
             <button class="nav-item" type="button" data-nav="recent">
               <span class="nav-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3.5 4.5V10H9" /><path d="M12 7.5V12l3 2" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+                  <path d="M3.5 4.5V10H9" />
+                  <path d="M12 7.5V12l3 2" />
+                </svg>
               </span>
               <span>اخیراً دیده‌شده</span>
             </button>
@@ -82,20 +121,35 @@
           <div class="sidebar-bottom">
             <button class="nav-item" type="button" data-nav="settings">
               <span class="nav-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.58 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.3.62.9 1.02 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.97z" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3.2" />
+                  <path
+                    d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.58 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.3.62.9 1.02 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.97z"
+                  />
+                </svg>
               </span>
               <span>تنظیمات</span>
             </button>
 
-            <button class="account-card" id="account-button" type="button" title="ورود یا مشاهدهٔ حساب">
+            <button
+              class="account-card"
+              id="account-button"
+              type="button"
+              title="ورود یا مشاهدهٔ حساب"
+            >
               <span class="account-avatar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M5 20a7 7 0 0 1 14 0" />
+                </svg>
               </span>
               <span class="account-copy">
                 <strong>حساب کاربری</strong>
                 <small>ورود با صفحهٔ رسمی مکتب‌خونه</small>
               </span>
-              <svg class="account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+              <svg class="account-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 6-6 6 6 6" />
+              </svg>
             </button>
 
             <div class="sidebar-meta">
@@ -109,22 +163,57 @@
         <main class="main">
           <div class="topbar">
             <div class="nav-buttons">
-              <button class="icon-btn" id="btn-back" type="button" title="بازگشت (Alt+←)" aria-label="بازگشت" disabled>
+              <button
+                class="icon-btn"
+                id="btn-back"
+                type="button"
+                title="بازگشت (Alt+←)"
+                aria-label="بازگشت"
+                disabled
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
               </button>
-              <button class="icon-btn" id="btn-forward" type="button" title="جلو (Alt+→)" aria-label="جلو" disabled>
+              <button
+                class="icon-btn"
+                id="btn-forward"
+                type="button"
+                title="جلو (Alt+→)"
+                aria-label="جلو"
+                disabled
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
               </button>
-              <button class="icon-btn" id="btn-reload" type="button" title="بارگذاری دوباره (Ctrl+R)" aria-label="بارگذاری دوباره">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66" /><path d="M20 4.5V11h-6.5" /></svg>
+              <button
+                class="icon-btn"
+                id="btn-reload"
+                type="button"
+                title="بارگذاری دوباره (Ctrl+R)"
+                aria-label="بارگذاری دوباره"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+                  <path d="M20 4.5V11h-6.5" />
+                </svg>
               </button>
-              <button class="icon-btn" id="btn-home" type="button" title="خانه (Alt+Home)" aria-label="خانه">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V21h13V9.5" /></svg>
+              <button
+                class="icon-btn"
+                id="btn-home"
+                type="button"
+                title="خانه (Alt+Home)"
+                aria-label="خانه"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5.5 9.5V21h13V9.5" />
+                </svg>
               </button>
             </div>
 
             <div class="address" id="address">
-              <svg class="address-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+              <svg class="address-lock" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              </svg>
               <div class="address-copy">
                 <span class="address-title" id="address-title">در حال اتصال به مکتب‌خونه…</span>
                 <span class="address-path" id="address-path">maktabkhooneh.org</span>
@@ -134,14 +223,36 @@
             <div class="topbar-actions">
               <span class="spinner" id="loading-spinner" hidden></span>
               <button class="chip" id="btn-login" type="button" title="رفتن به صفحهٔ ورود">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" /><path d="M10 8l-4 4 4 4M6 12h10" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" />
+                  <path d="M10 8l-4 4 4 4M6 12h10" />
+                </svg>
                 <span>ورود</span>
               </button>
-              <button class="icon-btn" id="btn-browser" type="button" title="باز کردن صفحه در مرورگر" aria-label="باز کردن در مرورگر">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5C9.6 18.2 8.4 15.3 8.4 12S9.6 5.8 12 3.5z" /></svg>
+              <button
+                class="icon-btn"
+                id="btn-browser"
+                type="button"
+                title="باز کردن صفحه در مرورگر"
+                aria-label="باز کردن در مرورگر"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path
+                    d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5C9.6 18.2 8.4 15.3 8.4 12S9.6 5.8 12 3.5z"
+                  />
+                </svg>
               </button>
-              <button class="icon-btn" id="btn-fullscreen" type="button" title="تمام‌صفحه (F11)" aria-label="تمام‌صفحه">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              <button
+                class="icon-btn"
+                id="btn-fullscreen"
+                type="button"
+                title="تمام‌صفحه (F11)"
+                aria-label="تمام‌صفحه"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
               </button>
             </div>
           </div>
@@ -152,15 +263,26 @@
             <section class="overlay error-view" id="error-overlay" hidden>
               <div class="error-card">
                 <div class="error-icon" id="error-icon">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5h.01" /><path d="M5 12.5a10 10 0 0 1 14 0" /><path d="M8 15.5a5.5 5.5 0 0 1 8 0" /><path d="M3 9a14 14 0 0 1 18 0" /></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19.5h.01" />
+                    <path d="M5 12.5a10 10 0 0 1 14 0" />
+                    <path d="M8 15.5a5.5 5.5 0 0 1 8 0" />
+                    <path d="M3 9a14 14 0 0 1 18 0" />
+                  </svg>
                 </div>
                 <p class="eyebrow">اتصال برقرار نشد</p>
                 <h1 id="error-title">بارگذاری مکتب‌خونه ممکن نشد</h1>
-                <p class="error-message" id="error-message">لطفاً اتصال اینترنت خود را بررسی کنید.</p>
+                <p class="error-message" id="error-message">
+                  لطفاً اتصال اینترنت خود را بررسی کنید.
+                </p>
                 <div class="error-actions">
                   <button class="primary-btn" id="error-retry" type="button">تلاش دوباره</button>
-                  <button class="ghost-btn" id="error-browser" type="button">باز کردن در مرورگر</button>
-                  <button class="ghost-btn" id="error-settings" type="button">تنظیمات برنامه</button>
+                  <button class="ghost-btn" id="error-browser" type="button">
+                    باز کردن در مرورگر
+                  </button>
+                  <button class="ghost-btn" id="error-settings" type="button">
+                    تنظیمات برنامه
+                  </button>
                 </div>
                 <details class="error-details">
                   <summary>جزئیات فنی</summary>
@@ -177,9 +299,18 @@
                   <p class="panel-subtitle">دوره‌ها و درس‌هایی که در این برنامه باز کرده‌اید.</p>
                 </div>
                 <div class="panel-head-actions">
-                  <button class="text-btn danger-text" id="recent-clear" type="button">پاک کردن تاریخچه</button>
-                  <button class="icon-btn panel-close" type="button" data-close-panel aria-label="بستن">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                  <button class="text-btn danger-text" id="recent-clear" type="button">
+                    پاک کردن تاریخچه
+                  </button>
+                  <button
+                    class="icon-btn panel-close"
+                    type="button"
+                    data-close-panel
+                    aria-label="بستن"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 5l14 14M19 5 5 19" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -187,7 +318,11 @@
                 <div class="history-list" id="history-list"></div>
                 <div class="empty-state" id="history-empty" hidden>
                   <div class="empty-icon">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3.5 4.5V10H9" /><path d="M12 7.5V12l3 2" /></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+                      <path d="M3.5 4.5V10H9" />
+                      <path d="M12 7.5V12l3 2" />
+                    </svg>
                   </div>
                   <h2>هنوز صفحه‌ای باز نکرده‌اید</h2>
                   <p>با دیدن یک دوره یا درس، اینجا برای ادامهٔ سریع نمایش داده می‌شود.</p>
@@ -203,8 +338,15 @@
                   <h1>از همان‌جا که رها کردید</h1>
                   <p class="panel-subtitle">آخرین درس‌هایی که در این دستگاه دیده‌اید.</p>
                 </div>
-                <button class="icon-btn panel-close" type="button" data-close-panel aria-label="بستن">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                <button
+                  class="icon-btn panel-close"
+                  type="button"
+                  data-close-panel
+                  aria-label="بستن"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5l14 14M19 5 5 19" />
+                  </svg>
                 </button>
               </div>
               <div class="panel-scroll">
@@ -213,14 +355,23 @@
                 <div class="lesson-list" id="continue-list"></div>
                 <div class="empty-state" id="continue-empty" hidden>
                   <div class="empty-icon">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m10 8.5 6 3.5-6 3.5z" /></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m10 8.5 6 3.5-6 3.5z" />
+                    </svg>
                   </div>
                   <h2>آماده‌اید شروع کنید؟</h2>
-                  <p>وارد دوره‌های خود شوید و اولین درس را باز کنید؛ ادامهٔ آن اینجا ذخیره می‌شود.</p>
-                  <button class="primary-btn" type="button" data-go="courses">دیدن دوره‌های من</button>
+                  <p>
+                    وارد دوره‌های خود شوید و اولین درس را باز کنید؛ ادامهٔ آن اینجا ذخیره می‌شود.
+                  </p>
+                  <button class="primary-btn" type="button" data-go="courses">
+                    دیدن دوره‌های من
+                  </button>
                 </div>
                 <div class="continue-footer">
-                  <button class="ghost-btn" type="button" data-go="dashboard">رفتن به داشبورد مکتب‌خونه</button>
+                  <button class="ghost-btn" type="button" data-go="dashboard">
+                    رفتن به داشبورد مکتب‌خونه
+                  </button>
                 </div>
               </div>
             </section>
@@ -232,8 +383,15 @@
                   <h1>تنظیمات</h1>
                   <p class="panel-subtitle">ظاهر، پخش، و رفتار برنامه روی این دستگاه.</p>
                 </div>
-                <button class="icon-btn panel-close" type="button" data-close-panel aria-label="بستن">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                <button
+                  class="icon-btn panel-close"
+                  type="button"
+                  data-close-panel
+                  aria-label="بستن"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5l14 14M19 5 5 19" />
+                  </svg>
                 </button>
               </div>
 
@@ -248,17 +406,32 @@
                       <strong>پوستهٔ رنگ</strong>
                       <span>روشن، تیره، یا هماهنگ با سیستم</span>
                     </div>
-                    <div class="segmented" id="theme-segmented" role="group" aria-label="انتخاب پوسته">
+                    <div
+                      class="segmented"
+                      id="theme-segmented"
+                      role="group"
+                      aria-label="انتخاب پوسته"
+                    >
                       <button type="button" data-theme-value="light">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" /></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="4" />
+                          <path
+                            d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"
+                          />
+                        </svg>
                         روشن
                       </button>
                       <button type="button" data-theme-value="dark">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+                        </svg>
                         تیره
                       </button>
                       <button type="button" data-theme-value="system">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="13" rx="2" />
+                          <path d="M8 21h8M12 17v4" />
+                        </svg>
                         سیستم
                       </button>
                     </div>
@@ -276,21 +449,44 @@
                       <span>روی محتوای سایت اعمال می‌شود.</span>
                     </div>
                     <div class="zoom-control">
-                      <button class="icon-btn small" id="zoom-out" type="button" aria-label="کم کردن بزرگ‌نمایی">−</button>
+                      <button
+                        class="icon-btn small"
+                        id="zoom-out"
+                        type="button"
+                        aria-label="کم کردن بزرگ‌نمایی"
+                      >
+                        −
+                      </button>
                       <span class="zoom-value" id="zoom-value">۱۰۰٪</span>
-                      <button class="icon-btn small" id="zoom-in" type="button" aria-label="زیاد کردن بزرگ‌نمایی">+</button>
+                      <button
+                        class="icon-btn small"
+                        id="zoom-in"
+                        type="button"
+                        aria-label="زیاد کردن بزرگ‌نمایی"
+                      >
+                        +
+                      </button>
                       <button class="text-btn" id="zoom-reset" type="button">بازنشانی</button>
                     </div>
                   </div>
                   <div class="shortcut-grid">
-                    <div><span>بازگشت / جلو</span><kbd>Alt</kbd><kbd>←</kbd><span class="kbd-sep">/</span><kbd>→</kbd></div>
+                    <div>
+                      <span>بازگشت / جلو</span><kbd>Alt</kbd><kbd>←</kbd
+                      ><span class="kbd-sep">/</span><kbd>→</kbd>
+                    </div>
                     <div><span>بارگذاری دوباره</span><kbd>Ctrl</kbd><kbd>R</kbd></div>
                     <div><span>صفحهٔ خانه</span><kbd>Alt</kbd><kbd>Home</kbd></div>
-                    <div><span>بزرگ‌نمایی</span><kbd>Ctrl</kbd><kbd>+</kbd><span class="kbd-sep">/</span><kbd>−</kbd><kbd>0</kbd></div>
+                    <div>
+                      <span>بزرگ‌نمایی</span><kbd>Ctrl</kbd><kbd>+</kbd
+                      ><span class="kbd-sep">/</span><kbd>−</kbd><kbd>0</kbd>
+                    </div>
                     <div><span>تمام‌صفحه</span><kbd>F11</kbd></div>
                     <div><span>تنظیمات</span><kbd>Ctrl</kbd><kbd>,</kbd></div>
                   </div>
-                  <p class="hint">سرعت پخش، کیفیت، زیرنویس و تمام‌صفحهٔ ویدیو از کنترل‌های خود پلیر استفاده می‌شوند.</p>
+                  <p class="hint">
+                    سرعت پخش، کیفیت، زیرنویس و تمام‌صفحهٔ ویدیو از کنترل‌های خود پلیر استفاده
+                    می‌شوند.
+                  </p>
                 </section>
 
                 <section class="settings-card">
@@ -333,21 +529,27 @@
                 <section class="settings-card">
                   <div class="card-heading">
                     <h2>حساب و داده‌ها</h2>
-                    <p>نشست ورود در یک پروفایل جداگانه و رمزگذاری‌شده توسط کرومیوم نگهداری می‌شود.</p>
+                    <p>
+                      نشست ورود در یک پروفایل جداگانه و رمزگذاری‌شده توسط کرومیوم نگهداری می‌شود.
+                    </p>
                   </div>
                   <div class="setting-row">
                     <div class="setting-copy">
                       <strong>نشست ورود</strong>
                       <span>با پاک کردن نشست، از حساب مکتب‌خونه خارج می‌شوید.</span>
                     </div>
-                    <button class="ghost-btn danger" id="clear-session" type="button">پاک کردن نشست</button>
+                    <button class="ghost-btn danger" id="clear-session" type="button">
+                      پاک کردن نشست
+                    </button>
                   </div>
                   <div class="setting-row">
                     <div class="setting-copy">
                       <strong>تاریخچهٔ اخیر</strong>
                       <span>فقط در این دستگاه ذخیره می‌شود.</span>
                     </div>
-                    <button class="ghost-btn" id="clear-history" type="button">پاک کردن تاریخچه</button>
+                    <button class="ghost-btn" id="clear-history" type="button">
+                      پاک کردن تاریخچه
+                    </button>
                   </div>
                   <div class="setting-row">
                     <div class="setting-copy">
@@ -374,13 +576,20 @@
                   <p class="eyebrow">درباره</p>
                   <h1>مکتب‌خونه دسکتاپ</h1>
                 </div>
-                <button class="icon-btn panel-close" type="button" data-close-panel aria-label="بستن">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                <button
+                  class="icon-btn panel-close"
+                  type="button"
+                  data-close-panel
+                  aria-label="بستن"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5l14 14M19 5 5 19" />
+                  </svg>
                 </button>
               </div>
               <div class="panel-scroll">
                 <div class="about-hero">
-                  <img src="../assets/brand/logo.png" alt="" class="about-logo" />
+                  <img src="./assets/brand/logo.png" alt="" class="about-logo" />
                   <div>
                     <strong>مکتب‌خونه دسکتاپ</strong>
                     <span id="about-version">نسخهٔ ۰.۲.۰</span>
@@ -393,12 +602,15 @@
                 </p>
                 <div class="version-grid" id="version-grid"></div>
                 <div class="about-actions">
-                  <button class="primary-btn" id="about-website" type="button">وب‌سایت مکتب‌خونه</button>
+                  <button class="primary-btn" id="about-website" type="button">
+                    وب‌سایت مکتب‌خونه
+                  </button>
                   <button class="ghost-btn" id="about-data" type="button">پوشهٔ داده‌ها</button>
                 </div>
                 <p class="about-note">
                   این کلاینت جامعه‌محور است و به‌طور رسمی توسط مکتب‌خونه منتشر نشده است. علامت تجاری
-                  مکتب‌خونه متعلق به صاحبان آن است. فونت وزیرمتن با مجوز SIL OFL 1.1 همراه برنامه است.
+                  مکتب‌خونه متعلق به صاحبان آن است. فونت وزیرمتن با مجوز SIL OFL 1.1 همراه برنامه
+                  است.
                 </p>
               </div>
             </section>
@@ -421,6 +633,6 @@
     </div>
 
     <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-    <script src="renderer.js"></script>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>
