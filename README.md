@@ -19,7 +19,7 @@ Download the latest AppImage or DEB from the [releases page](https://github.com/
 | Purchased course access                              | Uses the official authenticated website; pending account verification                                                         |
 | Video playback                                       | Progressive H.264/AAC MP4 through the official player; codec, speed, seek, captions, and fullscreen verified with local media |
 | AppImage                                             | Built and launched                                                                                                            |
-| DEB                                                  | Built and payload-launched from an extracted package; system install not yet run                                              |
+| DEB                                                  | Built, installed system-wide from the published package, and launched                                                          |
 | TypeScript 7 / pnpm / Biome / CI / release workflows | Implemented                                                                                                                   |
 | AppImage auto-update                                 | Implemented through GitHub Releases; actual update installation awaits the next release                                       |
 
@@ -175,7 +175,7 @@ Real purchased-course playback still requires an authenticated account and is li
 ## Known limitations
 
 - Real OTP login, logout, session persistence across restart with a live account, and playback of a purchased lesson are **not yet manually verified**; they need the account owner to complete the SMS challenge.
-- The DEB payload was launched from an extracted package; a system install with `sudo dpkg -i` has not been performed in this environment.
+- The published DEB was installed system-wide with `pkexec apt-get install` (polkit authorization) and the installed `/usr/bin/maktabkhooneh-desktop` was launched and verified.
 - Tested on GNOME Wayland. KDE, X11-only sessions, and other window managers are untested for frameless-window resizing and dragging.
 - The Maktabkhooneh server intermittently returns a TLS/502 failure. The application shows a Persian error state; live-network smoke checks are skipped when this happens.
 - The renderer is currently framework-free TypeScript. React was intentionally not introduced because it would rewrite a tested imperative shell without a functional benefit.

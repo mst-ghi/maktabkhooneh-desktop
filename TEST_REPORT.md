@@ -111,22 +111,33 @@ block-map sidecar is produced by this electron-builder configuration.
 - `dpkg-deb --info` verified package name, version 0.4.0, amd64, maintainer, dependencies, and description.
 - Desktop entry verified: Persian and English names/comments, `Categories=Education;Network;`, `StartupWMClass=maktabkhooneh-desktop`, `Icon=maktabkhooneh-desktop`.
 - Hicolor icons 48–512 verified in the package.
-- Because this environment requires an interactive sudo password, the package was not installed system-wide. `dpkg-deb -x` extracted the 0.4.0 package to `/tmp/opencode/deb-040-root`; its binary launched successfully on CDP 9234 and reported version 0.4.0, chrome 38/56/26/76, and update phase `unsupported` (correct for a DEB install).
+- Installed system-wide from the published DEB using
+  `pkexec apt-get install /tmp/opencode/release-040/Maktabkhooneh-Desktop-0.4.0-amd64.deb`;
+  the polkit dialog supplied authorization without exposing a password to the application or chat.
+- The installed `/usr/bin/maktabkhooneh-desktop` launched on CDP 9235 and reported version 0.4.0,
+  chrome 38/56/26/76, `autoUpdate: true`, and update phase `unsupported` (correct for a DEB install).
+- The extracted 0.4.0 payload in `/tmp/opencode/deb-040-root` also launched successfully on CDP 9234.
 - On a subsequent load the live site hit the known server TLS error; the app displayed the Persian error state and did not crash.
-- A real `sudo dpkg -i` install/launch remains pending.
 
 ### Published release artifacts
 
-- Downloaded `Maktabkhooneh-Desktop-0.3.0-x86_64.AppImage`, `Maktabkhooneh-Desktop-0.3.0-amd64.deb`, and `SHA256SUMS.txt` back from the GitHub `v0.3.0` release.
-- `sha256sum -c SHA256SUMS.txt` reported `OK` for both packages.
-- The downloaded AppImage launched successfully, reported version 0.3.0 and Electron 45.7.0, and exposed the expected shell state through the preload bridge.
-- The live site was unreachable during that launch because of the known server-side TLS failure; the shell and error handling still worked.
+- Downloaded `Maktabkhooneh-Desktop-0.4.0-x86_64.AppImage` (126,785,682 B),
+  `Maktabkhooneh-Desktop-0.4.0-amd64.deb` (101,873,224 B),
+  `latest-linux.yml` (576 B), and `SHA256SUMS.txt` (297 B) back from the GitHub `v0.4.0` release.
+- `sha256sum -c SHA256SUMS.txt` reported `OK` for the AppImage, DEB, and update metadata.
+- The downloaded AppImage launched successfully and reported version 0.4.0, Electron 45.7.0,
+  chrome geometry 38/56/26/76, and the icon-only sidebar.
+- After `v0.4.0` was published with `latest-linux.yml`, the packaged AppImage's automatic updater
+  check completed with phase `not-available` and the Persian message «برنامه به‌روز است.».
+  A real download/install path still requires a release newer than the installed version.
+- The published DEB was installed system-wide and launched successfully as described above.
+- Historical `v0.3.0` assets were also downloaded and verified earlier; both packages passed SHA256.
 
 ## Manual verification status
 
 | Area                                                   | Status     | Notes                                                                                                                                          |
 | ------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Application startup (dev + AppImage + DEB payload)     | PASS       | See above                                                                                                                                      |
+| Application startup (dev + AppImage + installed DEB)   | PASS       | See above                                                                                                                                      |
 | Custom titlebar layout and controls                    | PASS       | Click-tested minimize/maximize/restore; identity/controls positions measured                                                                   |
 | Window dragging by pointer                             | PENDING    | `-webkit-app-region: drag` is configured; CDP synthetic mouse events do not initiate a Wayland window move, so this needs a human pointer test |
 | Window resizing by WM edge drag                        | PENDING    | Layout response verified programmatically; WM edge-drag behavior is desktop-environment-specific                                               |
@@ -136,7 +147,8 @@ block-map sidecar is produced by this electron-builder configuration.
 | Session persistence across restart with a real account | PENDING    | Requires login first                                                                                                                           |
 | Purchased course access                                | PENDING    | Requires login                                                                                                                                 |
 | Real course video playback                             | PENDING    | Codec path verified with generated H.264/AAC; real lesson needs an authenticated account                                                       |
-| DEB system installation                                | PENDING    | Payload launch verified; install requires sudo                                                                                                 |
+| DEB system installation                                | PASS       | Installed with `pkexec apt-get`; `/usr/bin/maktabkhooneh-desktop` launched; DEB update unsupported by design                                       |
+| AppImage updater check                                 | PASS       | Published 0.4.0 AppImage reports `not-available`; actual download needs a newer release                                                         |
 | KDE/X11/other window managers                          | NOT TESTED | Only GNOME Wayland is available here                                                                                                           |
 
 ## Video technology findings
