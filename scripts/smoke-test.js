@@ -110,7 +110,7 @@ async function main() {
     );
     check(
       'Native layout reserves the documented chrome sizes',
-      initial.chrome.sidebar === 236 &&
+      initial.chrome.sidebar === 76 &&
         initial.chrome.titlebar === 38 &&
         initial.chrome.topbar === 56 &&
         initial.chrome.statusbar === 26,
@@ -215,7 +215,7 @@ async function main() {
       'Window resizing updates the embedded site layout',
       Math.abs(resized.content.width - 1120) <= 2 &&
         Math.abs(resized.content.height - 760) <= 2 &&
-        Math.abs(resized.view.width - 884) <= 2 &&
+        Math.abs(resized.view.width - 1044) <= 2 &&
         Math.abs(resized.view.height - 640) <= 2,
       resized,
     );

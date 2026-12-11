@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'assets/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'vite.config.mjs'
-      - 'tsconfig*.json'
-      - '.github/workflows/package-linux.yml'
+      - "src/**"
+      - "assets/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.mjs"
+      - "tsconfig*.json"
+      - ".github/workflows/package-linux.yml"
   workflow_dispatch:
 
 permissions:
@@ -59,12 +59,14 @@ jobs:
           ls -lh release
           test -n "$(find release -maxdepth 1 -name '*.AppImage' -print -quit)"
           test -n "$(find release -maxdepth 1 -name '*.deb' -print -quit)"
+          test -f release/latest-linux.yml
+          grep -q '^version:' release/latest-linux.yml
           file release/*.AppImage release/*.deb
           for deb in release/*.deb; do dpkg-deb --info "$deb"; done
           for image in release/*.AppImage; do chmod +x "$image"; "$image" --appimage-extract >/dev/null; test -x squashfs-root/AppRun; rm -rf squashfs-root; done
 
       - name: Checksums
-        run: cd release && sha256sum *.AppImage *.deb > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd release && sha256sum *.AppImage *.deb latest-linux.yml > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Upload AppImage and DEB
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -73,6 +75,7 @@ jobs:
           path: |
             release/*.AppImage
             release/*.deb
+            release/latest-linux.yml
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

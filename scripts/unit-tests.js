@@ -61,6 +61,7 @@ test('user preference patch only accepts known keys and valid values', () => {
     notifications: 0,
     trayEnabled: 'yes',
     closeToTray: true,
+    autoUpdate: false,
     restoreLastPage: false,
     lastUrl: 'https://maktabkhooneh.org/dashboard/',
     window: { width: 5000, height: 5000 },
@@ -73,11 +74,13 @@ test('user preference patch only accepts known keys and valid values', () => {
     notifications: false,
     trayEnabled: true,
     closeToTray: true,
+    autoUpdate: false,
     restoreLastPage: false,
     lastUrl: 'https://maktabkhooneh.org/dashboard/',
   });
   assert.equal(sanitizeUserPatch({ theme: 'neon' }).theme, undefined);
   assert.equal(sanitizeUserPatch({ zoom: Number.NaN }).zoom, undefined);
+  assert.equal(sanitizeUserPatch({ autoUpdate: true }).autoUpdate, true);
   assert.equal(sanitizeUserPatch({ lastUrl: 'https://evil.example/' }).lastUrl, undefined);
   assert.deepEqual(sanitizeUserPatch(null), {});
   assert.deepEqual(sanitizeUserPatch([]), {});
@@ -88,6 +91,7 @@ test('settings store persists preferences with owner-only permissions', () => {
   const file = path.join(directory, 'settings.json');
   const store = new SettingsStore(file);
   assert.deepEqual(store.get(), JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
+  assert.equal(DEFAULT_SETTINGS.autoUpdate, true);
   store.applyUserPatch({ theme: 'dark', zoom: 1.2, notifications: false });
   store.updateWindow({ width: 1440, height: 900, x: 20, y: 30, maximized: true });
   store.save();

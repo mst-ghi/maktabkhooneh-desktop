@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron';
 
 import type {
   AppState,
@@ -13,6 +13,7 @@ import type {
   ThemePayload,
   ToastPayload,
   Unsubscribe,
+  UpdateStatus,
 } from '../shared/types';
 
 const EVENTS = Object.freeze({
@@ -25,6 +26,7 @@ const EVENTS = Object.freeze({
   maximized: 'app:maximized',
   toast: 'app:toast',
   overlay: 'shell:open-overlay',
+  update: 'app:update-status',
 });
 
 function subscribe<T>(channel: string, callback: (payload: T) => void): Unsubscribe {
@@ -65,6 +67,8 @@ const api: MaktabAppApi = {
   openDownloadsFolder: () => ipcRenderer.invoke('app:open-downloads-folder'),
   clearSession: () => ipcRenderer.invoke('app:clear-session') as Promise<ClearSessionResult>,
   quit: () => ipcRenderer.invoke('app:quit'),
+  checkForUpdates: () => ipcRenderer.invoke('app:check-updates') as Promise<UpdateStatus | null>,
+  installUpdate: () => ipcRenderer.invoke('app:install-update'),
 
   onState: (callback: (state: SiteState) => void) => subscribe<SiteState>(EVENTS.state, callback),
   onTheme: (callback: (payload: ThemePayload) => void) =>
@@ -82,6 +86,8 @@ const api: MaktabAppApi = {
     subscribe<ToastPayload>(EVENTS.toast, callback),
   onOpenOverlay: (callback: (overlay: OpenOverlay) => void) =>
     subscribe<OpenOverlay>(EVENTS.overlay, callback),
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) =>
+    subscribe<UpdateStatus>(EVENTS.update, callback),
 };
 
 contextBridge.exposeInMainWorld('maktabApp', api);

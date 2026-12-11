@@ -1,6 +1,6 @@
 {
   "name": "maktabkhooneh-desktop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Maktabkhooneh desktop client for Linux",
   "main": "dist/main/index.js",
@@ -24,9 +24,9 @@
     "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "test:unit": "pnpm build:main && node scripts/unit-tests.js",
     "test:codecs": "pnpm build && node scripts/codec-test.js",
     "test:smoke": "pnpm build && node scripts/smoke-test.js",
@@ -38,17 +38,11 @@
     "dist": "pnpm package:linux"
   },
   "devDependencies": {
-    "@babel/core": "8.1.5",
-    "@babel/eslint-parser": "8.1.5",
-    "@babel/preset-typescript": "8.1.5",
-    "@eslint/js": "10.0.1",
+    "@biomejs/biome": "2.6.10",
     "@types/node": "24.19.5",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
-    "eslint": "10.16.0",
-    "globals": "17.15.0",
     "playwright-core": "1.66.0",
-    "prettier": "3.10.2",
     "typescript": "7.0.2",
     "vite": "8.4.2"
   },
@@ -69,6 +63,14 @@
     "extraMetadata": {
       "main": "dist/main/index.js"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mst-ghi",
+        "repo": "maktabkhooneh-desktop",
+        "releaseType": "release"
+      }
+    ],
     "linux": {
       "target": [
         {
@@ -123,5 +125,8 @@
     "appImage": {
       "artifactName": "Maktabkhooneh-Desktop-${version}-${arch}.${ext}"
     }
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   }
 }

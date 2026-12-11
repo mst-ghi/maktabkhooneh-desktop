@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   trayEnabled: false,
   closeToTray: false,
   restoreLastPage: true,
+  autoUpdate: true,
   lastUrl: HOME_URL,
   window: Object.freeze({ width: 1280, height: 840, x: null, y: null, maximized: false }),
 });
@@ -64,6 +65,7 @@ export function sanitizeUserPatch(patch: unknown): SettingsPatch {
   if ('trayEnabled' in patch) clean.trayEnabled = Boolean(patch.trayEnabled);
   if ('closeToTray' in patch) clean.closeToTray = Boolean(patch.closeToTray);
   if ('restoreLastPage' in patch) clean.restoreLastPage = Boolean(patch.restoreLastPage);
+  if ('autoUpdate' in patch) clean.autoUpdate = Boolean(patch.autoUpdate);
   const lastUrl = patch.lastUrl;
   if (typeof lastUrl === 'string' && isTrustedUrl(lastUrl)) clean.lastUrl = lastUrl;
 

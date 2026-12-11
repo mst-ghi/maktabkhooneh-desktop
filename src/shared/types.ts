@@ -15,6 +15,7 @@ export interface Settings {
   trayEnabled: boolean;
   closeToTray: boolean;
   restoreLastPage: boolean;
+  autoUpdate: boolean;
   lastUrl: string;
   window: WindowState;
 }
@@ -28,6 +29,7 @@ export type SettingsPatch = Partial<
     | 'trayEnabled'
     | 'closeToTray'
     | 'restoreLastPage'
+    | 'autoUpdate'
     | 'lastUrl'
   >
 >;
@@ -83,6 +85,25 @@ export interface FullscreenState {
   html: boolean;
 }
 
+export type UpdatePhase =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'downloading'
+  | 'downloaded'
+  | 'not-available'
+  | 'error'
+  | 'unsupported';
+
+export interface UpdateStatus {
+  phase: UpdatePhase;
+  currentVersion: string;
+  version: string;
+  percent: number;
+  message: string;
+  manual: boolean;
+}
+
 export interface AppState {
   appName: string;
   version: string;
@@ -96,6 +117,7 @@ export interface AppState {
   maximized: boolean;
   fullscreen: FullscreenState;
   online: boolean;
+  update: UpdateStatus;
 }
 
 export type RouteKey = 'home' | 'signin' | 'dashboard' | 'courses';
@@ -151,6 +173,8 @@ export interface MaktabAppApi {
   openDataFolder(): Promise<unknown>;
   openDownloadsFolder(): Promise<unknown>;
   clearSession(): Promise<ClearSessionResult>;
+  checkForUpdates(): Promise<UpdateStatus | null>;
+  installUpdate(): Promise<unknown>;
   quit(): Promise<unknown>;
 
   onState(callback: (state: SiteState) => void): Unsubscribe;
@@ -158,6 +182,7 @@ export interface MaktabAppApi {
   onError(callback: (error: SiteError) => void): Unsubscribe;
   onHistory(callback: (history: HistorySnapshot) => void): Unsubscribe;
   onSettings(callback: (settings: Settings) => void): Unsubscribe;
+  onUpdateStatus(callback: (status: UpdateStatus) => void): Unsubscribe;
   onFullscreen(callback: (payload: FullscreenState) => void): Unsubscribe;
   onMaximized(callback: (maximized: boolean) => void): Unsubscribe;
   onToast(callback: (payload: ToastPayload) => void): Unsubscribe;

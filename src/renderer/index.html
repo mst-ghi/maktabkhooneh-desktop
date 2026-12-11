@@ -75,7 +75,13 @@
 
           <nav class="nav" aria-label="ناوبری اصلی">
             <span class="nav-label">کتابخانه</span>
-            <button class="nav-item" type="button" data-nav="home">
+            <button
+              class="nav-item"
+              type="button"
+              data-nav="home"
+              title="خانه"
+              aria-label="خانه"
+            >
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 10.5 12 3l9 7.5" />
@@ -85,7 +91,13 @@
               </span>
               <span>خانه</span>
             </button>
-            <button class="nav-item" type="button" data-nav="courses">
+            <button
+              class="nav-item"
+              type="button"
+              data-nav="courses"
+              title="دوره‌های من"
+              aria-label="دوره‌های من"
+            >
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z" />
@@ -95,7 +107,13 @@
               </span>
               <span>دوره‌های من</span>
             </button>
-            <button class="nav-item" type="button" data-nav="continue">
+            <button
+              class="nav-item"
+              type="button"
+              data-nav="continue"
+              title="ادامهٔ یادگیری"
+              aria-label="ادامهٔ یادگیری"
+            >
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
@@ -104,7 +122,13 @@
               </span>
               <span>ادامهٔ یادگیری</span>
             </button>
-            <button class="nav-item" type="button" data-nav="recent">
+            <button
+              class="nav-item"
+              type="button"
+              data-nav="recent"
+              title="اخیراً دیده‌شده"
+              aria-label="اخیراً دیده‌شده"
+            >
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
@@ -119,7 +143,13 @@
           <div class="sidebar-spacer"></div>
 
           <div class="sidebar-bottom">
-            <button class="nav-item" type="button" data-nav="settings">
+            <button
+              class="nav-item"
+              type="button"
+              data-nav="settings"
+              title="تنظیمات"
+              aria-label="تنظیمات"
+            >
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="3.2" />
@@ -523,6 +553,37 @@
                       <input type="checkbox" id="opt-close-to-tray" />
                       <span class="switch-track"><span class="switch-thumb"></span></span>
                     </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <div class="card-heading">
+                    <h2>بروزرسانی</h2>
+                    <p>بروزرسانی خودکار برای نسخهٔ AppImage از انتشارهای رسمی GitHub انجام می‌شود.</p>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy">
+                      <strong>بروزرسانی خودکار</strong>
+                      <span>بررسی و دانلود نسخه‌های جدید در پس‌زمینه.</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="opt-auto-update" />
+                      <span class="switch-track"><span class="switch-thumb"></span></span>
+                    </label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-copy">
+                      <strong>وضعیت</strong>
+                      <span id="update-status">در حال آماده‌سازی…</span>
+                    </div>
+                    <div class="row-actions">
+                      <button class="ghost-btn" id="check-updates" type="button">
+                        بررسی بروزرسانی
+                      </button>
+                      <button class="ghost-btn" id="install-update" type="button" hidden>
+                        نصب و راه‌اندازی دوباره
+                      </button>
+                    </div>
                   </div>
                 </section>
 

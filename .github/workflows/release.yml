@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
   workflow_dispatch:
     inputs:
       tag:
@@ -69,9 +69,11 @@ jobs:
           set -euo pipefail
           test -n "$(find release -maxdepth 1 -name '*.AppImage' -print -quit)"
           test -n "$(find release -maxdepth 1 -name '*.deb' -print -quit)"
+          test -f release/latest-linux.yml
+          grep -q '^version:' release/latest-linux.yml
           file release/*.AppImage release/*.deb
           cd release
-          sha256sum *.AppImage *.deb > SHA256SUMS.txt
+          sha256sum *.AppImage *.deb latest-linux.yml > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub release
@@ -84,4 +86,5 @@ jobs:
           files: |
             release/*.AppImage
             release/*.deb
+            release/latest-linux.yml
             release/SHA256SUMS.txt

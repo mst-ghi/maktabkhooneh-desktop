@@ -1,5 +1,3 @@
-'use strict';
-
 const api = window.maktabApp;
 
 const ICONS = {
@@ -41,6 +39,7 @@ const state: any = {
   maximized: false,
   versions: null,
   appVersion: '',
+  update: null,
   clearHistoryArmed: false,
   clearHistoryTimer: null,
   aboutReturnPanel: null,
@@ -177,6 +176,10 @@ function cacheElements() {
   ui.optNotifications = $('#opt-notifications');
   ui.optTray = $('#opt-tray');
   ui.optCloseToTray = $('#opt-close-to-tray');
+  ui.optAutoUpdate = $('#opt-auto-update');
+  ui.updateStatus = $('#update-status');
+  ui.checkUpdates = $('#check-updates');
+  ui.installUpdate = $('#install-update');
   ui.closeToTrayRow = $('#close-to-tray-row');
   ui.themeSegmented = $('#theme-segmented');
   ui.settingsVersion = $('#settings-version');
@@ -193,6 +196,7 @@ function applyInitialState(initial) {
   state.maximized = Boolean(initial.maximized);
   state.versions = initial.versions || null;
   state.appVersion = initial.version || '';
+  state.update = initial.update || null;
   if (typeof initial.online === 'boolean')
     document.body.classList.toggle('is-offline', !initial.online);
   applyTheme();
@@ -231,6 +235,12 @@ function subscribeToMain() {
     state.settings = settings;
     applyTheme();
     renderSettings();
+  });
+
+  api.onUpdateStatus((status) => {
+    if (!status || typeof status !== 'object') return;
+    state.update = status;
+    renderUpdateStatus();
   });
 
   api.onHistory((history) => {
@@ -399,9 +409,37 @@ function renderSettings() {
   ui.optNotifications.checked = Boolean(settings.notifications);
   ui.optTray.checked = Boolean(settings.trayEnabled);
   ui.optCloseToTray.checked = Boolean(settings.closeToTray);
+  ui.optAutoUpdate.checked = Boolean(settings.autoUpdate);
   ui.optCloseToTray.disabled = !settings.trayEnabled;
   ui.closeToTrayRow.style.opacity = settings.trayEnabled ? '' : '0.62';
+  renderUpdateStatus();
   updateZoomLabels();
+}
+
+function renderUpdateStatus() {
+  if (!ui.updateStatus) return;
+  const update = state.update;
+  if (!update) {
+    ui.updateStatus.textContent = 'در حال آماده‌سازی…';
+    ui.installUpdate.hidden = true;
+    return;
+  }
+
+  const percent = Number.isFinite(update.percent) ? Math.round(update.percent) : 0;
+  const messages: Record<string, string> = {
+    idle: 'برای بررسی بروزرسانی، دکمهٔ زیر را بزنید.',
+    checking: 'در حال بررسی بروزرسانی…',
+    available: `نسخهٔ ${update.version || 'جدید'} در دسترس است و دانلود می‌شود.`,
+    downloading: `در حال دانلود بروزرسانی… ${percent}٪`,
+    downloaded: `نسخهٔ ${update.version || 'جدید'} آمادهٔ نصب است.`,
+    'not-available': 'برنامه به‌روز است.',
+    error: `بررسی بروزرسانی ممکن نشد: ${update.message || 'خطای نامشخص'}`,
+    unsupported: update.message || 'بروزرسانی خودکار برای این نسخه در دسترس نیست.',
+  };
+  ui.updateStatus.textContent = messages[update.phase] || update.message || '';
+  ui.checkUpdates.disabled = update.phase === 'checking' || update.phase === 'downloading';
+  ui.installUpdate.hidden = update.phase !== 'downloaded';
+  ui.installUpdate.disabled = update.phase !== 'downloaded';
 }
 
 function updateZoomLabels() {
@@ -734,6 +772,30 @@ function bindSettings() {
   ui.optCloseToTray.addEventListener('change', () =>
     patchSettings({ closeToTray: ui.optCloseToTray.checked }),
   );
+  ui.optAutoUpdate.addEventListener('change', () =>
+    patchSettings({ autoUpdate: ui.optAutoUpdate.checked }),
+  );
+  ui.checkUpdates.addEventListener('click', async () => {
+    ui.checkUpdates.disabled = true;
+    try {
+      const status = await api.checkForUpdates();
+      if (status) {
+        state.update = status;
+        renderUpdateStatus();
+      }
+    } catch (error) {
+      pushToast('error', `بررسی بروزرسانی ممکن نشد: ${safeError(error)}`);
+    } finally {
+      ui.checkUpdates.disabled = false;
+    }
+  });
+  ui.installUpdate.addEventListener('click', async () => {
+    try {
+      await api.installUpdate();
+    } catch (error) {
+      pushToast('error', `نصب بروزرسانی ممکن نشد: ${safeError(error)}`);
+    }
+  });
 
   $('#clear-session').addEventListener('click', async () => {
     try {

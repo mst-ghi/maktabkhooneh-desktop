@@ -4,24 +4,25 @@ import path from 'node:path';
 import {
   app,
   BrowserWindow,
-  WebContentsView,
-  ipcMain,
-  shell,
-  session,
-  nativeTheme,
-  Menu,
-  Tray,
-  Notification,
-  dialog,
   clipboard,
+  dialog,
+  ipcMain,
+  Menu,
+  Notification,
+  nativeTheme,
   net,
-  screen,
   protocol,
+  screen,
+  session,
+  shell,
+  Tray,
+  WebContentsView,
 } from 'electron';
 
 import type { SiteError } from '../shared/types';
 import { HistoryStore } from './history';
-import { SettingsStore, isTrustedUrl } from './settings';
+import { isTrustedUrl, SettingsStore } from './settings';
+import { type AppUpdater, createUpdater } from './updater';
 
 const RENDERER_ROOT = path.join(__dirname, '..', 'renderer');
 const SHELL_URL = 'app://shell/index.html';
@@ -58,7 +59,7 @@ const CHROME = Object.freeze({
   titlebar: 38,
   topbar: 56,
   statusbar: 26,
-  sidebar: 236,
+  sidebar: 76,
 });
 
 const AUTH_HOSTS = new Set(['accounts.google.com']);
@@ -74,6 +75,7 @@ let siteView: WebContentsView | null = null;
 let appSession: Electron.Session | null = null;
 let settings: SettingsStore;
 let history: HistoryStore;
+let updater: AppUpdater | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let overlayOpen = false;
@@ -201,6 +203,25 @@ async function initialize() {
   registerIpc();
   createWindow();
   updateTray();
+
+  updater = createUpdater({
+    currentVersion: app.getVersion(),
+    isEnabled: () => settings.get().autoUpdate,
+    onStatus: (status) => {
+      sendToShell('app:update-status', status);
+    },
+    onDownloaded: (version) => {
+      notify(
+        'بروزرسانی آماده است',
+        `نسخهٔ ${version} دانلود شد؛ برای نصب برنامه دوباره اجرا می‌شود.`,
+      );
+      sendToShell('app:toast', {
+        kind: 'success',
+        message: `نسخهٔ ${version} آمادهٔ نصب است.`,
+      });
+    },
+  });
+  updater.scheduleAutomaticCheck();
 
   nativeTheme.on('updated', () => {
     broadcastTheme();
@@ -920,6 +941,14 @@ function getAppState() {
     maximized: Boolean(mainWindow?.isMaximized()),
     fullscreen: { window: Boolean(mainWindow?.isFullScreen()), html: htmlFullscreen },
     online: typeof net.isOnline === 'function' ? net.isOnline() : true,
+    update: updater?.getStatus() ?? {
+      phase: 'idle',
+      currentVersion: app.getVersion(),
+      version: '',
+      percent: 0,
+      message: '',
+      manual: false,
+    },
   };
 }
 
@@ -938,6 +967,18 @@ function registerIpc() {
   ipcMain.handle('app:get-version', (event) => {
     assertShellSender(event);
     return app.getVersion();
+  });
+
+  ipcMain.handle('app:check-updates', (event) => {
+    assertShellSender(event);
+    if (!updater) return null;
+    return updater.check(true);
+  });
+
+  ipcMain.handle('app:install-update', (event) => {
+    assertShellSender(event);
+    updater?.install();
+    return true;
   });
 
   ipcMain.handle('site:command', (event, name) => {
@@ -966,7 +1007,7 @@ function registerIpc() {
   ipcMain.handle('site:go', (event, target) => {
     assertShellSender(event);
     if (typeof target !== 'string') return false;
-    if (Object.prototype.hasOwnProperty.call(ROUTES, target)) {
+    if (Object.hasOwn(ROUTES, target)) {
       return loadAppUrl(ROUTES[target as keyof typeof ROUTES]);
     }
     return loadAppUrl(target);
@@ -1005,6 +1046,7 @@ function registerIpc() {
         message: `بزرگ‌نمایی: ${new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 0 }).format(zoom)}`,
       });
     }
+    if (applied.autoUpdate === true) void updater?.check(false);
     sendToShell('app:settings', { ...settings.get() });
     sendToShell('app:state', getAppState());
     return { ...settings.get() };
