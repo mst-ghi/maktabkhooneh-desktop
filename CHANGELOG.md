@@ -5,7 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project follows [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - 2026-12-11
+## [0.4.0] - 2026-12-11
+
+### Added
+
+- Biome 2.6.10 as the single linting and formatting toolchain, replacing
+  ESLint, Prettier, and the Babel parser workaround.
+- Compact 76 px icon-only sidebar with native tooltips and accessible labels.
+- Scrollbars are hidden while all scroll areas remain keyboard- and wheel-scrollable.
+- AppImage auto-update through the public GitHub Releases feed, backed by
+  `electron-updater` 6.8.11 and `latest-linux.yml` SHA-512/size verification.
+- Settings controls for automatic update checks, manual checks, progress,
+  and restart-to-install, with native notifications when a download completes.
+- `latest-linux.yml` is generated, checksummed, uploaded, and attached by the
+  packaging and release workflows.
+- Unit coverage for the `autoUpdate` default and settings sanitization.
+
+### Changed
+
+- Sidebar width and main-process chrome geometry changed from 236 px to 76 px.
+- Smoke tests now assert the compact sidebar and the wider embedded site view.
+- CI keeps the existing `lint`/`format:check` script names but executes Biome.
+
+### Security
+
+- Updates are accepted only from this repository's GitHub release feed.
+- The updater verifies SHA-512 and file size from release metadata before install.
+- No GitHub token is required or embedded; TLS verification remains enabled.
+- DEB installs are updated through the system package manager, not the updater.
 
 ### Added
 

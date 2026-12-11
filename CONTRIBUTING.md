@@ -41,7 +41,7 @@ Do not mix package managers. `pnpm-lock.yaml` is the only committed lockfile.
 
 ## TypeScript and linting
 
-TypeScript 7.0.2 is the compiler. `typescript-eslint` does not support TypeScript 7 yet, so ESLint uses the Babel TypeScript parser. `tsc` is the source of truth for type errors; do not weaken types to silence lint. Prefer real types over `any` when touching code.
+TypeScript 7.0.2 is the compiler, and Biome 2.6.10 handles linting and formatting. `tsc` is the source of truth for type errors; do not weaken types to silence lint. Biome parses TypeScript independently of the compiler, so it works with TypeScript 7 without a Babel parser. Prefer real types over `any` when touching code.
 
 ## Tests
 

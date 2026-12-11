@@ -36,6 +36,11 @@ The application has three trust zones:
 - The shell uses a strict CSP with no inline scripts, no remote scripts, and no network `connect-src`.
 - The custom `app://` protocol serves only files under `dist/renderer` and rejects path traversal.
 - TLS verification is not disabled.
+- Auto-update is AppImage-only and reads only this repository's public GitHub
+  release feed. `electron-updater` verifies the SHA-512 and size published in
+  `latest-linux.yml` before installing. No GitHub token is embedded, and update
+  checks do not weaken TLS or certificate validation. DEB installs are updated
+  through the system package manager.
 - Permissions are denied by default. Only fullscreen, clipboard write, and user-enabled notifications are granted.
 - No DRM circumvention, protected-media extraction, or account-access bypass is implemented.
 
