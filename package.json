@@ -31,10 +31,10 @@
     "test:codecs": "pnpm build && node scripts/codec-test.js",
     "test:smoke": "pnpm build && node scripts/smoke-test.js",
     "test": "pnpm build && node scripts/unit-tests.js && node scripts/codec-test.js",
-    "pack": "pnpm build && electron-builder --dir",
-    "package:linux": "pnpm build && electron-builder --linux AppImage deb",
-    "package:appimage": "pnpm build && electron-builder --linux AppImage",
-    "package:deb": "pnpm build && electron-builder --linux deb",
+    "pack": "pnpm build && electron-builder --dir --publish never",
+    "package:linux": "pnpm build && electron-builder --linux AppImage deb --publish never",
+    "package:appimage": "pnpm build && electron-builder --linux AppImage --publish never",
+    "package:deb": "pnpm build && electron-builder --linux deb --publish never",
     "dist": "pnpm package:linux"
   },
   "devDependencies": {
