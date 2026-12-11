@@ -1,8 +1,13 @@
 # Maktabkhooneh Desktop
 
+[![CI](https://github.com/mst-ghi/maktabkhooneh-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/mst-ghi/maktabkhooneh-desktop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mst-ghi/maktabkhooneh-desktop)](https://github.com/mst-ghi/maktabkhooneh-desktop/releases/latest)
+
 A Linux desktop client for [Maktabkhooneh](https://maktabkhooneh.org/), built with Electron, TypeScript 7, and Vite. The application embeds the official website in an isolated, persistent session so authentication, purchased courses, and the official video player work exactly as they do on the web, inside a native-feeling desktop shell.
 
 > This is an independent community client. It is not affiliated with or endorsed by Maktabkhooneh. It does not bypass authentication, subscriptions, DRM, or access controls.
+
+Download the latest AppImage or DEB from the [releases page](https://github.com/mst-ghi/maktabkhooneh-desktop/releases/latest).
 
 ## Status
 
@@ -141,11 +146,11 @@ The DEB installs to `/opt/Maktabkhooneh Desktop`, adds a desktop entry with `Sta
 
 ## CI and releases
 
-- `.github/workflows/ci.yml` runs formatting, lint, typecheck, unit tests, build, and uploads the build output.
+- `.github/workflows/ci.yml` runs formatting, lint, typecheck, unit tests, build, and Xvfb/Openbox desktop integration tests, then uploads the build output.
 - `.github/workflows/package-linux.yml` builds and verifies AppImage + DEB on `main` and manual dispatch.
 - `.github/workflows/release.yml` runs on `v*` tags, validates that the tag matches `package.json`, reruns checks, builds packages, writes `SHA256SUMS.txt`, and publishes a GitHub Release.
 
-All third-party actions are pinned to immutable commit SHAs, and workflows use least-privilege permissions. Releases are never published when required checks fail.
+The released `v0.3.0` artifacts were downloaded back from GitHub and their SHA256 checksums verified locally. All third-party actions are pinned to immutable commit SHAs, and workflows use least-privilege permissions. Releases are never published when required checks fail.
 
 ## Video playback
 
@@ -169,7 +174,7 @@ Real purchased-course playback still requires an authenticated account and is li
 - The Maktabkhooneh server intermittently returns a TLS/502 failure. The application shows a Persian error state; live-network smoke checks are skipped when this happens.
 - The renderer is currently framework-free TypeScript. React was intentionally not introduced because it would rewrite a tested imperative shell without a functional benefit.
 - There is no auto-update channel yet.
-- No license file has been selected for redistribution; add one before publishing binaries widely.
+- No license file has been selected for redistribution; add one before redistributing modified binaries.
 
 ## Documentation
 

@@ -4,7 +4,7 @@
 **Date:** 2026-12-11
 **Environment:** Debian GNU/Linux 13 (trixie), x86_64, GNOME Wayland session, kernel 6.12, Node.js 24.13.0, pnpm 12.3.4, Electron 45.7.0 (Chromium 156, Node 24.23.0 in Electron).
 
-All automated results below were produced by running the commands in this environment after the TypeScript 7 migration and cleanup. CI workflow execution on GitHub is pending the first push of this release; the workflows themselves are not counted as a test result.
+All automated results below were produced by running the commands in this environment after the TypeScript 7 migration and cleanup. The GitHub Actions `CI` and `Package Linux` workflows passed on `main`, and the `v0.3.0` `Release` workflow passed, built both packages, and published the GitHub release.
 
 ## Automated checks
 
@@ -102,6 +102,13 @@ Skipped:
 - On a subsequent load the live site hit the known server TLS error; the app displayed the Persian error state and did not crash.
 - A real `sudo dpkg -i` install/launch remains pending.
 
+### Published release artifacts
+
+- Downloaded `Maktabkhooneh-Desktop-0.3.0-x86_64.AppImage`, `Maktabkhooneh-Desktop-0.3.0-amd64.deb`, and `SHA256SUMS.txt` back from the GitHub `v0.3.0` release.
+- `sha256sum -c SHA256SUMS.txt` reported `OK` for both packages.
+- The downloaded AppImage launched successfully, reported version 0.3.0 and Electron 45.7.0, and exposed the expected shell state through the preload bridge.
+- The live site was unreachable during that launch because of the known server-side TLS failure; the shell and error handling still worked.
+
 ## Manual verification status
 
 | Area                                                   | Status     | Notes                                                                                                                                          |
@@ -132,7 +139,7 @@ Skipped:
 - The Maktabkhooneh origin intermittently returns a server-side TLS/502 failure. Live checks must be repeated when the site is reachable.
 - `typescript-eslint` does not support TypeScript 7.0; lint uses ESLint 10 + Babel parser and is not type-aware. `tsc` performs type checking.
 - The renderer typecheck uses `strict: false` for the migrated legacy shell; the main/preload/shared layers run with `strict: true` and `noUnusedLocals`.
-- CI workflow execution is not yet evidenced; only local commands above are test results.
+- CI desktop tests run under Xvfb with Openbox; bare Xvfb has no window manager and cannot exercise maximize/minimize. Real desktop environments may still differ.
 - Test artifacts are written to `test-artifacts/`, which is intentionally untracked.
 
 ## Reproducing
